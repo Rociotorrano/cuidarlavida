@@ -1,4 +1,7 @@
+import 'dart:io'; // Importa para usar File
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 
 void main() {
   runApp(ListadoApp());
@@ -20,7 +23,6 @@ class ListadoScreen extends StatefulWidget {
 }
 
 class _ListadoScreenState extends State<ListadoScreen> {
-  // Lista de ítems para el checklist
   final List<Item> items = [
     Item(name: 'Casco', isSelected: null),
     Item(name: 'Registro', isSelected: null),
@@ -28,11 +30,24 @@ class _ListadoScreenState extends State<ListadoScreen> {
     Item(name: 'Licencia', isSelected: null),
   ];
 
-  // Controladores para los campos de texto
   final TextEditingController dominioController = TextEditingController();
   final TextEditingController marcaController = TextEditingController();
   final TextEditingController modeloController = TextEditingController();
   final TextEditingController cilindradaController = TextEditingController();
+
+  final ImagePicker _picker = ImagePicker();
+  File? _imagenes;
+
+  Future<void> _sacarfoto() async {
+    final XFile? pickedImage =
+        await _picker.pickImage(source: ImageSource.camera);
+
+    if (pickedImage != null) {
+      setState(() {
+        _imagenes = File(pickedImage.path); // Actualiza la imagen
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -45,8 +60,7 @@ class _ListadoScreenState extends State<ListadoScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Container(
-              height: MediaQuery.of(context).size.height *
-                  0.6, // Ajusta el tamaño según sea necesario
+              height: MediaQuery.of(context).size.height * 0.6,
               child: ListView.builder(
                 itemCount: items.length,
                 itemBuilder: (context, index) {
@@ -133,9 +147,44 @@ class _ListadoScreenState extends State<ListadoScreen> {
                       hintText: 'Ingrese la Cilindrada',
                     ),
                   ),
+                  SizedBox(height: 16),
                 ],
               ),
             ),
+            Divider(),
+            Padding(
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: <Widget>[
+                  IconButton(
+                    icon: Icon(Icons.camera_alt, color: Colors.blue),
+                    onPressed: _sacarfoto,
+                  ),
+                  ElevatedButton(
+                    onPressed: () {
+                      // Acción para el botón de Guardar
+                    },
+                    child: Text('Guardar'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors
+                          .lightBlue, // Usa 'primary' en lugar de 'backgroundColor'
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (_imagenes != null) // Muestra la imagen si existe
+              Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Image.file(
+                  _imagenes!,
+                  height: 200,
+                  width: double.infinity,
+                  fit: BoxFit.cover,
+                ),
+              ),
           ],
         ),
       ),
