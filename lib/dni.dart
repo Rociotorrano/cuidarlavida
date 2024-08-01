@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 
 import 'listado.dart';
@@ -47,6 +49,15 @@ class _DNIState extends State<DNI> {
               : texto.headlineSmall!
                   .copyWith(color: Colors.white, fontWeight: FontWeight.bold),
         ),
+        actions: [
+          IconButton(
+            onPressed: () {
+              exit(0); // Icono de cerrar sesión
+            },
+            icon: Icon(Icons.logout),
+            color: Colors.white,
+          ),
+        ],
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16.0),
