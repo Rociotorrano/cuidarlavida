@@ -120,14 +120,18 @@ class _ListadoScreenState extends State<ListadoScreen> {
                 },
               ),
             ),
-            Divider(),
+            Divider(
+              color: Colors.lightBlue,
+            ),
             Padding(
               padding: const EdgeInsets.all(16.0),
-              child: Text(
-                'DATOS DE LA MOTO',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
+              child: Center(
+                child: Text(
+                  'DATOS DE LA MOTO',
+                  style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.lightBlue),
                 ),
               ),
             ),
@@ -136,47 +140,43 @@ class _ListadoScreenState extends State<ListadoScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  Text('Dominio:'),
+                  Text('DOMINIO:'),
                   TextField(
                     controller: dominioController,
                     decoration: InputDecoration(
-                      border: OutlineInputBorder(),
-                      hintText: 'Ingrese el Dominio',
+                      border: UnderlineInputBorder(),
                     ),
                   ),
                   SizedBox(height: 16),
-                  Text('Marca:'),
+                  Text('MARCA:'),
                   TextField(
                     controller: marcaController,
                     decoration: InputDecoration(
-                      border: OutlineInputBorder(),
-                      hintText: 'Ingrese la Marca',
+                      border: UnderlineInputBorder(),
                     ),
                   ),
                   SizedBox(height: 16),
-                  Text('Modelo:'),
+                  Text('MODELO:'),
                   TextField(
                     controller: modeloController,
                     decoration: InputDecoration(
-                      border: OutlineInputBorder(),
-                      hintText: 'Ingrese el Modelo',
+                      border: UnderlineInputBorder(),
                     ),
                   ),
                   SizedBox(height: 16),
-                  Text('Cilindrada:'),
+                  Text('CILINDRADA:'),
                   TextField(
                     controller: cilindradaController,
                     keyboardType: TextInputType.number,
                     decoration: InputDecoration(
-                      border: OutlineInputBorder(),
-                      hintText: 'Ingrese la Cilindrada',
+                      border: UnderlineInputBorder(),
                     ),
                   ),
                   SizedBox(height: 16),
                 ],
               ),
             ),
-            Divider(),
+            Divider(color: Colors.lightBlue),
             Padding(
               padding:
                   const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
