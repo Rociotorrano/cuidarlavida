@@ -86,7 +86,10 @@ class _DNIState extends State<DNI> {
           );
         },
         backgroundColor: Colors.lightBlue,
-        child: Icon(Icons.add),
+        child: Icon(
+          Icons.add,
+          color: Colors.white,
+        ),
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
     );

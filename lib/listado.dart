@@ -1,5 +1,6 @@
 import 'dart:io'; // Importa para usar File
 
+import 'package:cuidar_la_vida/verfotolistado.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -36,7 +37,7 @@ class _ListadoScreenState extends State<ListadoScreen> {
   final TextEditingController cilindradaController = TextEditingController();
 
   final ImagePicker _picker = ImagePicker();
-  File? _imagenes;
+  List<File> _imagenes = [];
 
   Future<void> _sacarfoto() async {
     final XFile? pickedImage =
@@ -44,23 +45,47 @@ class _ListadoScreenState extends State<ListadoScreen> {
 
     if (pickedImage != null) {
       setState(() {
-        _imagenes = File(pickedImage.path); // Actualiza la imagen
+        _imagenes.add(File(pickedImage.path)); // Añade la imagen a la lista
       });
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    var keyboardIsOpen = MediaQuery.of(context).viewInsets.bottom != 0.0;
+    final texto = Theme.of(context).textTheme;
+    final size = MediaQuery.of(context).size;
+
     return Scaffold(
       appBar: AppBar(
-        title: Text('Listado'),
+        automaticallyImplyLeading: false,
+        backgroundColor: const Color(0xFF40A5DD),
+        centerTitle: true,
+        toolbarHeight: 150.0,
+        leading: IconButton(
+          icon: Icon(Icons.arrow_back,
+              color: Colors.white), // Icono de flecha hacia atrás
+          onPressed: () {
+            Navigator.pop(
+                context); // Navega hacia atrás en la pila de navegación
+          },
+        ),
+        title: Text(
+          'LISTADO',
+          style: size.width >= 400
+              ? texto.headlineLarge!
+                  .copyWith(color: Colors.white, fontWeight: FontWeight.bold)
+              : texto.headlineSmall!
+                  .copyWith(color: Colors.white, fontWeight: FontWeight.bold),
+        ),
       ),
       body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Container(
-              height: MediaQuery.of(context).size.height * 0.6,
+              height: MediaQuery.of(context).size.height * 0.4,
               child: ListView.builder(
                 itemCount: items.length,
                 itemBuilder: (context, index) {
@@ -156,47 +181,40 @@ class _ListadoScreenState extends State<ListadoScreen> {
               padding:
                   const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                mainAxisAlignment: MainAxisAlignment.start,
                 children: <Widget>[
                   IconButton(
                     icon: Icon(Icons.camera_alt, color: Colors.blue),
                     onPressed: _sacarfoto,
                   ),
+                  IconButton(
+                    icon: Icon(Icons.image, color: Colors.blue),
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) =>
+                              VerFotoListado(imagenes: _imagenes),
+                        ),
+                      );
+                    },
+                  ),
+                  Spacer(),
                   ElevatedButton(
                     onPressed: () {
                       // Acción para el botón de Guardar
                     },
-                    child: Text('Guardar'),
+                    child:
+                        Text('GUARDAR', style: TextStyle(color: Colors.white)),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors
-                          .lightBlue, // Usa 'primary' en lugar de 'backgroundColor'
+                      backgroundColor: Colors.lightBlue,
                     ),
                   ),
                 ],
               ),
             ),
-            if (_imagenes != null) // Muestra la imagen si existe
-              Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Image.file(
-                  _imagenes!,
-                  height: 200,
-                  width: double.infinity,
-                  fit: BoxFit.cover,
-                ),
-              ),
           ],
         ),
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          // Navigator.push(
-          //   context,
-          //   MaterialPageRoute(builder: (context) => MotosScreen()),
-          // );
-        },
-        backgroundColor: Colors.lightBlue,
-        child: Icon(Icons.add),
       ),
     );
   }
