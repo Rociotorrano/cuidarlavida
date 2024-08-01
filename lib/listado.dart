@@ -104,6 +104,9 @@ class _ListadoScreenState extends State<ListadoScreen> {
                             });
                           },
                         ),
+                        SizedBox(
+                            width:
+                                8), // Espaciado entre el radio y el círculo de infracciones
                         Text('No'),
                         Radio<bool>(
                           value: false,
@@ -113,6 +116,30 @@ class _ListadoScreenState extends State<ListadoScreen> {
                               items[index].isSelected = value;
                             });
                           },
+                        ),
+                        SizedBox(
+                            width: 8), // Espaciado entre el radio y el círculo
+                        Container(
+                          padding: EdgeInsets.all(8), // Espaciado interno
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: Colors.white, // Color de fondo blanco
+                            border: Border.all(
+                              color:
+                                  Color(0xFF40A5DD), // Color del borde celeste
+                              width: 2, // Ancho del borde
+                            ),
+                          ),
+                          child: Center(
+                            child: Text(
+                              '${items[index].infracciones}', // Número de infracciones
+                              style: TextStyle(
+                                color: Color(
+                                    0xFF40A5DD), // Color del texto celeste
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
                         ),
                       ],
                     ),
@@ -223,6 +250,7 @@ class _ListadoScreenState extends State<ListadoScreen> {
 class Item {
   String name;
   bool? isSelected;
+  int infracciones;
 
-  Item({required this.name, this.isSelected});
+  Item({required this.name, this.isSelected, this.infracciones = 0});
 }
