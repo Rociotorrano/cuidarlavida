@@ -29,59 +29,52 @@ class _DNIState extends State<DNI> {
 
   @override
   Widget build(BuildContext context) {
+    var keyboardIsOpen = MediaQuery.of(context).viewInsets.bottom != 0.0;
+    final texto = Theme.of(context).textTheme;
+    final size = MediaQuery.of(context).size;
+
     return Scaffold(
       appBar: AppBar(
-        title: Text('Ingresar Datos'),
+        automaticallyImplyLeading: false,
+        backgroundColor: const Color(0xFF40A5DD),
+        centerTitle: true,
+        toolbarHeight: 150.0,
+        title: Text(
+          'DATOS',
+          style: size.width >= 400
+              ? texto.headlineLarge!
+                  .copyWith(color: Colors.white, fontWeight: FontWeight.bold)
+              : texto.headlineSmall!
+                  .copyWith(color: Colors.white, fontWeight: FontWeight.bold),
+        ),
       ),
-      body: Padding(
+      body: SingleChildScrollView(
         padding: const EdgeInsets.all(16.0),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.start,
           children: <Widget>[
-            Row(
-              children: <Widget>[
-                Text('DNI: '),
-                SizedBox(width: 10),
-                Expanded(
-                  child: TextField(
-                    controller: dniController,
-                    keyboardType: TextInputType.number,
-                    decoration: InputDecoration(
-                      border: OutlineInputBorder(),
-                      hintText: 'Ingrese el DNI',
-                    ),
-                  ),
+            SizedBox(height: 20),
+            _buildDniField(),
+            SizedBox(height: 20),
+            ElevatedButton(
+              onPressed: () {},
+              child: Text(
+                'CONSULTAR',
+                style: TextStyle(color: Colors.white),
+              ),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.lightBlue,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(20),
                 ),
-              ],
-            ),
-            SizedBox(height: 20),
-            Text('Apellido:'),
-            TextField(
-              controller: apellidoController,
-              decoration: InputDecoration(
-                border: OutlineInputBorder(),
-                hintText: 'Ingrese el Apellido',
               ),
             ),
             SizedBox(height: 20),
-            Text('Nombre:'),
-            TextField(
-              controller: nombreController,
-              decoration: InputDecoration(
-                border: OutlineInputBorder(),
-                hintText: 'Ingrese el Nombre',
-              ),
-            ),
+            _buildTextField('APELLIDO:', apellidoController),
             SizedBox(height: 20),
-            Text('Teléfono:'),
-            TextField(
-              controller: telefonoController,
-              keyboardType: TextInputType.phone,
-              decoration: InputDecoration(
-                border: OutlineInputBorder(),
-                hintText: 'Ingrese el Teléfono',
-              ),
-            ),
+            _buildTextField('NOMBRE:', nombreController),
+            SizedBox(height: 20),
+            _buildTextField('TELEFONO:', telefonoController, telefono: true),
           ],
         ),
       ),
@@ -95,6 +88,48 @@ class _DNIState extends State<DNI> {
         backgroundColor: Colors.lightBlue,
         child: Icon(Icons.add),
       ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
+    );
+  }
+
+  Widget _buildDniField() {
+    return TextField(
+      controller: dniController,
+      keyboardType: TextInputType.number,
+      decoration: InputDecoration(
+        labelText: 'INGRESAR DNI',
+        labelStyle: TextStyle(color: Colors.lightBlue),
+        enabledBorder: UnderlineInputBorder(
+          borderSide: BorderSide(color: Colors.lightBlue),
+        ),
+        focusedBorder: UnderlineInputBorder(
+          borderSide: BorderSide(color: Colors.lightBlue),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTextField(String label, TextEditingController controller,
+      {bool telefono = false}) {
+    return Row(
+      children: <Widget>[
+        Expanded(
+          child: TextField(
+            controller: controller,
+            keyboardType: telefono ? TextInputType.phone : TextInputType.text,
+            decoration: InputDecoration(
+              labelText: label,
+              labelStyle: TextStyle(color: Colors.lightBlue),
+              enabledBorder: UnderlineInputBorder(
+                borderSide: BorderSide(color: Colors.lightBlue),
+              ),
+              focusedBorder: UnderlineInputBorder(
+                borderSide: BorderSide(color: Colors.lightBlue),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

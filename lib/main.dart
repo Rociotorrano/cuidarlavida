@@ -117,10 +117,10 @@ class _LoginPageState extends State<LoginPage> {
                 Container(
                   margin: const EdgeInsets.only(top: 60.0),
                   height: MediaQuery.of(context).size.height * 0.20,
-                  // child: Image.asset(
-                  //   'assets/LOGO_MUNI_2024_BLANCO.jpg',
-                  //   fit: BoxFit.contain,
-                  // ),
+                  child: Image.asset(
+                    'assets/LOGO_MUNI_2024_BLANCO.jpg',
+                    fit: BoxFit.contain,
+                  ),
                 ),
                 const SizedBox(height: 40.0),
                 if (!keyboardIsOpen)
