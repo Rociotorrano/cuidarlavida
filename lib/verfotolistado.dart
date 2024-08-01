@@ -24,7 +24,13 @@ class _VerFotoListadoState extends State<VerFotoListado> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Fotos Listado'),
+        automaticallyImplyLeading:
+            true, // Asegura que el ícono de retroceso sea visible
+        backgroundColor: Colors.lightBlue, // Cambia el color de fondo a celeste
+        iconTheme: IconThemeData(
+          color:
+              Colors.white, // Cambia el color del ícono de retroceso a blanco
+        ),
       ),
       body: Container(
         color: Colors.white,
