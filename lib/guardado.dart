@@ -50,6 +50,7 @@ Future<void> dialogAceptar(
     context: validContext,
     builder: (BuildContext context) {
       return AlertDialog(
+        backgroundColor: Colors.white,
         content: Text(texto),
         actions: [
           TextButton(
