@@ -53,12 +53,34 @@ class _ListadoScreenState extends State<ListadoScreen> {
 
   //  para los si y no
   void _seleccionInfracciones() {
-    int totalInfracciones =
-        items.where((item) => item.isSelected == true).length;
     for (var item in items) {
       item.infracciones = item.isSelected == true ? 1 : 0;
     }
     setState(() {});
+  }
+
+  void _mostrarDetalles(String nombre) {
+    String fecha = '2024-08-05';
+    String lugar = 'Buenos Aires';
+
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          backgroundColor: Colors.white,
+          title: Text('Detalles de $nombre'),
+          content: Text('Fecha: $fecha\nLugar: $lugar'),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+              child: const Text('Cerrar'),
+            ),
+          ],
+        );
+      },
+    );
   }
 
   @override
@@ -108,7 +130,7 @@ class _ListadoScreenState extends State<ListadoScreen> {
                         children: <Widget>[
                           Text('Sí'),
                           Radio<bool>(
-                            value: true,
+                            value: false,
                             groupValue: items[index].isSelected,
                             onChanged: (bool? value) {
                               setState(() {
@@ -120,13 +142,21 @@ class _ListadoScreenState extends State<ListadoScreen> {
                           SizedBox(width: 8),
                           Text('No'),
                           Radio<bool>(
-                            value: false,
+                            value: true,
                             groupValue: items[index].isSelected,
                             onChanged: (bool? value) {
                               setState(() {
                                 items[index].isSelected = value;
                                 _seleccionInfracciones();
                               });
+                            },
+                          ),
+                          SizedBox(width: 8),
+                          IconButton(
+                            icon:
+                                Icon(Icons.remove_red_eye, color: Colors.blue),
+                            onPressed: () {
+                              _mostrarDetalles(items[index].name);
                             },
                           ),
                           SizedBox(width: 8),
