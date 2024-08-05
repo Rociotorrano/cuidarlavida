@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:cuidar_la_vida/ojo.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -53,34 +54,12 @@ class _ListadoScreenState extends State<ListadoScreen> {
 
   //  para los si y no
   void _seleccionInfracciones() {
+    int totalInfracciones =
+        items.where((item) => item.isSelected == true).length;
     for (var item in items) {
       item.infracciones = item.isSelected == true ? 1 : 0;
     }
     setState(() {});
-  }
-
-  void _mostrarDetalles(String nombre) {
-    String fecha = '2024-08-05';
-    String lugar = 'Buenos Aires';
-
-    showDialog(
-      context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          backgroundColor: Colors.white,
-          title: Text('Detalles de $nombre'),
-          content: Text('Fecha: $fecha\nLugar: $lugar'),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.of(context).pop();
-              },
-              child: const Text('Cerrar'),
-            ),
-          ],
-        );
-      },
-    );
   }
 
   @override
@@ -108,6 +87,21 @@ class _ListadoScreenState extends State<ListadoScreen> {
               : texto.headlineSmall!
                   .copyWith(color: Colors.white, fontWeight: FontWeight.bold),
         ),
+        actions: [
+          IconButton(
+            icon: Icon(Icons.remove_red_eye, color: Colors.white),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                    builder: (context) => OjoScreen(
+                          dni: '',
+                          tieneInfracciones: null,
+                        )),
+              );
+            },
+          ),
+        ],
       ),
       body: Container(
         color: Colors.white,
@@ -149,14 +143,6 @@ class _ListadoScreenState extends State<ListadoScreen> {
                                 items[index].isSelected = value;
                                 _seleccionInfracciones();
                               });
-                            },
-                          ),
-                          SizedBox(width: 8),
-                          IconButton(
-                            icon:
-                                Icon(Icons.remove_red_eye, color: Colors.blue),
-                            onPressed: () {
-                              _mostrarDetalles(items[index].name);
                             },
                           ),
                           SizedBox(width: 8),
