@@ -31,7 +31,6 @@ class _DNIState extends State<DNI> {
 
   @override
   Widget build(BuildContext context) {
-    var keyboardIsOpen = MediaQuery.of(context).viewInsets.bottom != 0.0;
     final texto = Theme.of(context).textTheme;
     final size = MediaQuery.of(context).size;
 
@@ -59,34 +58,39 @@ class _DNIState extends State<DNI> {
           ),
         ],
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.start,
-          children: <Widget>[
-            SizedBox(height: 20),
-            _buildDniField(),
-            SizedBox(height: 20),
-            ElevatedButton(
-              onPressed: () {},
-              child: Text(
-                'CONSULTAR',
-                style: TextStyle(color: Colors.white),
-              ),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.lightBlue,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20),
+      body: Container(
+        color: Colors.white,
+        width: double.infinity,
+        height: double.infinity,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.start,
+            children: <Widget>[
+              SizedBox(height: 20),
+              _buildDniField(),
+              SizedBox(height: 20),
+              ElevatedButton(
+                onPressed: () {},
+                child: Text(
+                  'CONSULTAR',
+                  style: TextStyle(color: Colors.white),
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.lightBlue,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20),
+                  ),
                 ),
               ),
-            ),
-            SizedBox(height: 20),
-            _buildTextField('APELLIDO:', apellidoController),
-            SizedBox(height: 20),
-            _buildTextField('NOMBRE:', nombreController),
-            SizedBox(height: 20),
-            _buildTextField('TELEFONO:', telefonoController, telefono: true),
-          ],
+              SizedBox(height: 20),
+              _buildTextField('APELLIDO:', apellidoController),
+              SizedBox(height: 20),
+              _buildTextField('NOMBRE:', nombreController),
+              SizedBox(height: 20),
+              _buildTextField('TELEFONO:', telefonoController, telefono: true),
+            ],
+          ),
         ),
       ),
       floatingActionButton: FloatingActionButton(

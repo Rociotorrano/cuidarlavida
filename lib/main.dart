@@ -1,4 +1,4 @@
-import 'package:cuidar_la_vida/dni.dart';
+import 'package:cuidar_la_vida/guardado.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -72,30 +72,30 @@ class _LoginPageState extends State<LoginPage> {
     loginData.setLoginData(nombreUsuario, contrasena);
 
     // Verificar la validez del nombre de usuario y la contraseña aquí
-    if (nombreUsuario == 'rocio' && contrasena == 'torrano') {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (context) => Dni()),
-      );
-    } else {
-      showDialog(
-        context: context,
-        builder: (BuildContext context) {
-          return AlertDialog(
-            content: Text('Nombre de usuario o contraseña incorrectos.'),
-            actions: [
-              TextButton(
-                onPressed: () {
-                  Navigator.of(context).pop();
-                },
-                child: Text('Aceptar'),
-              ),
-            ],
-          );
-        },
-      );
-    }
-    // login(context, nombreUsuario, contrasena, 1);
+    // if (nombreUsuario == 'rocio' && contrasena == 'torrano') {
+    //   Navigator.pushReplacement(
+    //     context,
+    //     MaterialPageRoute(builder: (context) => Dni()),
+    //   );
+    // } else {
+    //   showDialog(
+    //     context: context,
+    //     builder: (BuildContext context) {
+    //       return AlertDialog(
+    //         content: Text('Nombre de usuario o contraseña incorrectos.'),
+    //         actions: [
+    //           TextButton(
+    //             onPressed: () {
+    //               Navigator.of(context).pop();
+    //             },
+    //             child: Text('Aceptar'),
+    //           ),
+    //         ],
+    //       );
+    //     },
+    //   );
+    // }
+    login(context, nombreUsuario, contrasena, 1);
   }
 
   @override
