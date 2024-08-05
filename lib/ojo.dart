@@ -1,3 +1,5 @@
+//ME TIENE QUE MOSTRAR LAS INFRACCIONES QUE TIENE, CUANTAS, DONDE Y CUANDO
+
 import 'package:flutter/material.dart';
 
 class OjoScreen extends StatelessWidget {
