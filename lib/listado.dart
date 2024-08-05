@@ -51,6 +51,16 @@ class _ListadoScreenState extends State<ListadoScreen> {
     }
   }
 
+  //  para los si y no
+  void _seleccionInfracciones() {
+    int totalInfracciones =
+        items.where((item) => item.isSelected == true).length;
+    for (var item in items) {
+      item.infracciones = item.isSelected == true ? 1 : 0;
+    }
+    setState(() {});
+  }
+
   @override
   Widget build(BuildContext context) {
     final texto = Theme.of(context).textTheme;
@@ -63,11 +73,9 @@ class _ListadoScreenState extends State<ListadoScreen> {
         centerTitle: true,
         toolbarHeight: 150.0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back,
-              color: Colors.white), // Icono de flecha hacia atrás
+          icon: Icon(Icons.arrow_back, color: Colors.white),
           onPressed: () {
-            Navigator.pop(
-                context); // Navega hacia atrás en la pila de navegación
+            Navigator.pop(context);
           },
         ),
         title: Text(
@@ -105,6 +113,7 @@ class _ListadoScreenState extends State<ListadoScreen> {
                             onChanged: (bool? value) {
                               setState(() {
                                 items[index].isSelected = value;
+                                _seleccionInfracciones();
                               });
                             },
                           ),
@@ -116,6 +125,7 @@ class _ListadoScreenState extends State<ListadoScreen> {
                             onChanged: (bool? value) {
                               setState(() {
                                 items[index].isSelected = value;
+                                _seleccionInfracciones();
                               });
                             },
                           ),
