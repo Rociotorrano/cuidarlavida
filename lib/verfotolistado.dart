@@ -1,41 +1,57 @@
 import 'dart:io';
 
+import 'package:cuidar_la_vida/guardado.dart';
 import 'package:flutter/material.dart';
+
+void main() => runApp(VerFotoListado(imagenes: [], pkcontrol_moto: ''));
 
 class VerFotoListado extends StatefulWidget {
   final List<File> imagenes;
+  final String pkcontrol_moto;
 
-  VerFotoListado({required this.imagenes});
+  VerFotoListado({required this.imagenes, required this.pkcontrol_moto});
 
   @override
   _VerFotoListadoState createState() => _VerFotoListadoState();
 }
 
 class _VerFotoListadoState extends State<VerFotoListado> {
-  late List<File> fotos;
-
-  @override
-  void initState() {
-    super.initState();
-    fotos = List.from(widget.imagenes); // Copia la lista de imágenes
-  }
-
+  bool _isCargando = false;
   @override
   Widget build(BuildContext context) {
+    print('_verFotosListado pkcontrol_moto: ${widget.pkcontrol_moto}');
     return Scaffold(
       appBar: AppBar(
-        automaticallyImplyLeading:
-            true, // Asegura que el ícono de retroceso sea visible
-        backgroundColor: Colors.lightBlue, // Cambia el color de fondo a celeste
-        iconTheme: IconThemeData(
-          color:
-              Colors.white, // Cambia el color del ícono de retroceso a blanco
-        ),
+        title: Text('Fotos'),
+        backgroundColor: Colors.white,
+        actions: [
+          IconButton(
+            icon: Icon(Icons.cloud_upload_rounded, color: Colors.lightBlue),
+            onPressed: () async {
+              setState(() {
+                _isCargando =
+                    true; // Indicamos que comenzamos a cargar las fotos
+              });
+              for (var imagenes in widget.imagenes) {
+                await cargarFotoControlMoto(widget.pkcontrol_moto, imagenes);
+              }
+              setState(() {
+                _isCargando =
+                    false; // Indicamos que hemos terminado de cargar las fotos
+              });
+              if (!_isCargando) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text("GUARDADO EXITOSO")),
+                );
+              }
+            },
+          ),
+        ],
       ),
       body: Container(
         color: Colors.white,
         child: ListView.builder(
-          itemCount: fotos.length,
+          itemCount: widget.imagenes.length,
           itemBuilder: (context, index) {
             return ListTile(
               leading: GestureDetector(
@@ -50,19 +66,19 @@ class _VerFotoListadoState extends State<VerFotoListado> {
                           onTap: () {
                             Navigator.of(context).pop();
                           },
-                          child: Image.file(fotos[index]),
+                          child: Image.file(widget.imagenes[index]),
                         ),
                       );
                     },
                   );
                 },
-                child: Image.file(fotos[index]),
+                child: Image.file(widget.imagenes[index]),
               ),
               trailing: IconButton(
                 icon: Icon(Icons.delete, color: Colors.red),
                 onPressed: () {
                   setState(() {
-                    fotos.removeAt(index); // Elimina la imagen de la lista
+                    widget.imagenes.removeAt(index);
                   });
                 },
               ),
