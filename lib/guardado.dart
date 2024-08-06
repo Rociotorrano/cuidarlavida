@@ -181,8 +181,8 @@ Future<List> traerDni(String dni) async {
 
 //?FUNCION PARA GUARDAR DATOS DE LA MOTO
 
-Future<void> cargarMoto(BuildContext context, String dominio, Object marca,
-    String modelo, String cilindrada, int siguiente) async {
+Future<void> traerDominioMoto(BuildContext context, String dominio,
+    Object marca, String modelo, String cilindrada, int siguiente) async {
   var url = Uri.parse('http://11.11.15.8:4011/cargarMoto');
   print('''
 dominio: $dominio
