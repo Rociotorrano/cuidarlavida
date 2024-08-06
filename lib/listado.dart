@@ -320,13 +320,6 @@ class _ListadoScreenState extends State<ListadoScreen> {
                 return;
               }
 
-              traerDominioMoto(
-                  context,
-                  dominioController.text,
-                  marcaController.text,
-                  modeloController.text,
-                  cilindradaController.text,
-                  1);
               cargarFotoControlMoto(pkcontrol_moto, image!);
               _mostrarMensajeGuardado('Guardado con Éxito');
             },

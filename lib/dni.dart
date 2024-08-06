@@ -31,6 +31,7 @@ class _DniScreenState extends State<DniScreen> {
   final TextEditingController apellidoController = TextEditingController();
   final TextEditingController telefonoController = TextEditingController();
   List<dynamic> dniDatos = [];
+  bool _mostrarCampos = false;
   bool _mostrarNombre = false;
 
   Future<void> _consultaDni() async {
@@ -50,6 +51,8 @@ class _DniScreenState extends State<DniScreen> {
           apellidoController.text = dniDatos[0]["apellido"] ?? "";
           nombreController.text = dniDatos[0]["nombre"] ?? "";
           telefonoController.text = dniDatos[0]["telefono"] ?? "";
+
+          _mostrarCampos = true; //  variable para mostrar los campos
         });
       } else {
         _mostrarMensajeGuardado('NO SE ENCONTRO INFORMACIÓN');
@@ -58,6 +61,7 @@ class _DniScreenState extends State<DniScreen> {
           apellidoController.clear();
           nombreController.clear();
           telefonoController.clear();
+          _mostrarCampos = true; // muestra los campos para entrada manual
         });
       }
     } catch (e) {
@@ -141,11 +145,13 @@ class _DniScreenState extends State<DniScreen> {
               ),
             ),
             SizedBox(height: 20),
-            _buildTextField('APELLIDO', apellidoController),
-            SizedBox(height: 20),
-            _buildTextField('NOMBRE', nombreController),
-            SizedBox(height: 20),
-            _buildTextField('TELEFONO', telefonoController, telefono: true),
+            if (_mostrarCampos) ...[
+              _buildTextField('APELLIDO', apellidoController),
+              SizedBox(height: 20),
+              _buildTextField('NOMBRE', nombreController),
+              SizedBox(height: 20),
+              _buildTextField('TELEFONO', telefonoController, telefono: true),
+            ],
           ],
         ),
       ),
