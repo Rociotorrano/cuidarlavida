@@ -82,7 +82,6 @@ Future<List<Login>?> login(
     BuildContext context, String usuario, String password, int pasar) async {
   var url = Uri.parse('https://backend.sim.lacosta.gob.ar/loguear');
 
-//http://11.11.15.8:4011/login//
   final hasPermission = await handleLocationPermission(context);
   if (!hasPermission) {
     dialogAceptar(context, "No hay acceso al la ubicacion", 0);

@@ -10,19 +10,19 @@ import 'verfotolistado.dart';
 
 void main() {
   runApp(
-    ListadoApp(),
+    ChangeNotifierProvider(
+      create: (_) => ListadoData(),
+      child: ListadoApp(),
+    ),
   );
 }
 
 class ListadoApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (_) => ListadoData(),
-      child: MaterialApp(
-        debugShowCheckedModeBanner: false,
-        home: ListadoScreen(),
-      ),
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: ListadoScreen(),
     );
   }
 }
