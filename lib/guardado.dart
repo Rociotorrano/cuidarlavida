@@ -136,7 +136,7 @@ Future<List<Login>?> login(
 //?TRAER LOS DNI
 
 Future<List> traerDni(String dni) async {
-  var url = Uri.parse('http://11.11.15.8:4011/traerDni');
+  var url = Uri.parse('http://11.11.15.8:5011/traerDni');
 
   try {
     if (dni != '') {
@@ -183,7 +183,7 @@ Future<List> traerDni(String dni) async {
 
 Future<void> traerDominioMoto(BuildContext context, String dominio,
     Object marca, String modelo, String cilindrada, int siguiente) async {
-  var url = Uri.parse('http://11.11.15.8:4011/cargarMoto');
+  var url = Uri.parse('http://11.11.15.8:5011/traerDominioMoto');
   print('''
 dominio: $dominio
 marca:$marca
@@ -232,7 +232,7 @@ cilindrada:$cilindrada
 
 Future<void> cargarFotoControlMoto(
     String pkcontrol_moto, File imagePath) async {
-  var url = Uri.parse('http://11.11.15.8:4011/cargarFotoControlMoto');
+  var url = Uri.parse('http://11.11.15.8:5011/cargarFotoControlMoto');
 
   try {
     var request = http.MultipartRequest('POST', url)
@@ -255,5 +255,98 @@ Future<void> cargarFotoControlMoto(
   } catch (error) {
     print('Error al intentar guardar datos: $error');
     throw Exception('Ocurrió un error, intente nuevamente.');
+  }
+}
+
+//?FUNCION PARA GUARDAR DATOS DE LA MULTA
+
+Future<void> cargarControlMoto(BuildContext context, String pkpersona_app,
+    String pkmoto_app, String latitud, String longitud, int siguiente) async {
+  var url = Uri.parse('http://11.11.15.8:5011/cargarControlMoto');
+  print('''
+    pkpersona_app: $pkpersona_app
+    pkmoto_app:$pkmoto_app
+    latitud:$latitud
+    longitud:$longitud
+''');
+
+  try {
+    var response = await http.post(
+      url,
+      headers: <String, String>{
+        'Content-Type': 'application/json; charset=UTF-8',
+        'Authorization': 'Bearer ${globals.miTokenGlobal}',
+      },
+      body: jsonEncode({
+        "pkpersona_app": pkpersona_app,
+        "pkmoto_app": pkmoto_app,
+        "latitud": latitud,
+        "longitud": longitud
+      }),
+    );
+
+    if (response.statusCode == 200) {
+      print('Datos guardados exitosamente.');
+
+      if (siguiente == 1)
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (context) => DNI()),
+        );
+      return null;
+    } else {
+      print('La respuesta es incorrecta.');
+      var data;
+      _mostrarMensajeGuardar(context, data['error'], 0);
+      return null;
+    }
+  } catch (error) {
+    print('Error al intentar guardar datos: $error');
+    _mostrarMensajeGuardar(context, 'Ocurrio un error, intente nuevamente.', 0);
+    return null;
+  }
+}
+
+//?FUNCION PARA TRAER CONTROLES
+
+Future<void> traerControles(
+    BuildContext context, String pkpersona_app, int siguiente) async {
+  var url = Uri.parse('http://11.11.15.8:5011/traerControles');
+  print('''
+pkpersona_app: $pkpersona_app
+
+''');
+
+  try {
+    var response = await http.post(
+      url,
+      headers: <String, String>{
+        'Content-Type': 'application/json; charset=UTF-8',
+        'Authorization': 'Bearer ${globals.miTokenGlobal}',
+      },
+      body: jsonEncode({
+        "pkpersona_app": pkpersona_app,
+      }),
+    );
+
+    if (response.statusCode == 200) {
+      print('Datos guardados exitosamente.');
+
+      if (siguiente == 1)
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (context) => DNI()),
+        );
+      return null;
+    } else {
+      print('La respuesta es incorrecta.');
+      var data;
+      _mostrarMensajeGuardar(context, data['error'], 0);
+      return null;
+    }
+  } catch (error) {
+    print('Error al intentar guardar datos: $error');
+    _mostrarMensajeGuardar(context, 'Ocurrio un error, intente nuevamente.', 0);
+    return null;
   }
 }
