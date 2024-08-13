@@ -30,15 +30,9 @@ class _DniScreenState extends State<DniScreen> {
   final TextEditingController nombreController = TextEditingController();
   final TextEditingController apellidoController = TextEditingController();
   final TextEditingController telefonoController = TextEditingController();
-  List<dynamic> dniDatos = [];
   bool _mostrarCampos = false;
-  bool _mostrarNombre = false;
 
   Future<void> _consultaDni() async {
-    setState(() {
-      _mostrarNombre = true;
-    });
-
     try {
       final List<dynamic> resultado = await traerDni(dniController.text);
       if (kDebugMode) {
@@ -46,22 +40,22 @@ class _DniScreenState extends State<DniScreen> {
       }
 
       if (resultado.isNotEmpty) {
+        // Si se encontró información, llenar los campos con los datos obtenidos.
         setState(() {
-          dniDatos = resultado;
-          apellidoController.text = dniDatos[0]["apellido"] ?? "";
-          nombreController.text = dniDatos[0]["nombre"] ?? "";
-          telefonoController.text = dniDatos[0]["telefono"] ?? "";
-
-          _mostrarCampos = true; //  variable para mostrar los campos
+          nombreController.text = resultado[0]["nombre"] ?? "";
+          apellidoController.text = resultado[0]["apellido"] ?? "";
+          telefonoController.text = resultado[0]["telefono"] ?? "";
+          _mostrarCampos = true; // Mostrar los campos con datos llenados
         });
       } else {
-        _mostrarMensajeGuardado('NO SE ENCONTRO INFORMACIÓN');
+        // Si no se encuentra información, mostrar mensaje y habilitar la entrada manual
+        _mostrarMensajeGuardado('NO SE ENCONTRÓ INFORMACIÓN');
         setState(() {
-          dniDatos = [];
-          apellidoController.clear();
+          _mostrarCampos =
+              true; // Mostrar los campos vacíos para entrada manual
           nombreController.clear();
+          apellidoController.clear();
           telefonoController.clear();
-          _mostrarCampos = true; // muestra los campos para entrada manual
         });
       }
     } catch (e) {
@@ -132,7 +126,10 @@ class _DniScreenState extends State<DniScreen> {
             _buildDniField(),
             SizedBox(height: 20),
             ElevatedButton(
-              onPressed: _consultaDni,
+              onPressed: () {
+                _consultaDni();
+                print('Botón CONSULTAR presionado');
+              },
               child: Text(
                 'CONSULTAR',
                 style: TextStyle(color: Colors.white),
