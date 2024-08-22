@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:cuidar_la_vida/guardado.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'listado.dart';
@@ -31,37 +30,33 @@ class _DniScreenState extends State<DniScreen> {
   final TextEditingController apellidoController = TextEditingController();
   final TextEditingController telefonoController = TextEditingController();
   bool _mostrarCampos = false;
+  bool _camposEditables = true;
 
   Future<void> _consultaDni() async {
     try {
       final List<dynamic> resultado = await traerDni(dniController.text);
-      if (kDebugMode) {
-        print('Resultado de la solicitud: $resultado');
-      }
-
       if (resultado.isNotEmpty) {
-        // Si se encontró información, llenar los campos con los datos obtenidos.
+        // Si se encuentra información, llenar los campos con los datos obtenidos.
         setState(() {
           nombreController.text = resultado[0]["nombre"] ?? "";
           apellidoController.text = resultado[0]["apellido"] ?? "";
           telefonoController.text = resultado[0]["telefono"] ?? "";
-          _mostrarCampos = true; // Mostrar los campos con datos llenados
+          _mostrarCampos = true;
+          _camposEditables = false; // Hacer los campos no editables
         });
       } else {
         // Si no se encuentra información, mostrar mensaje y habilitar la entrada manual
         _mostrarMensajeGuardado('NO SE ENCONTRÓ INFORMACIÓN');
         setState(() {
-          _mostrarCampos =
-              true; // Mostrar los campos vacíos para entrada manual
+          _mostrarCampos = true;
+          _camposEditables = true; // Hacer los campos editables
           nombreController.clear();
           apellidoController.clear();
           telefonoController.clear();
         });
       }
     } catch (e) {
-      if (kDebugMode) {
-        print('Error en la solicitud: $e');
-      }
+      print('Error en la solicitud: $e');
       _mostrarMensajeGuardado('Error en la solicitud. Inténtelo de nuevo.');
     }
   }
@@ -143,11 +138,14 @@ class _DniScreenState extends State<DniScreen> {
             ),
             SizedBox(height: 20),
             if (_mostrarCampos) ...[
-              _buildTextField('APELLIDO', apellidoController),
+              _buildTextField('APELLIDO', apellidoController,
+                  readOnly: !_camposEditables),
               SizedBox(height: 20),
-              _buildTextField('NOMBRE', nombreController),
+              _buildTextField('NOMBRE', nombreController,
+                  readOnly: !_camposEditables),
               SizedBox(height: 20),
-              _buildTextField('TELEFONO', telefonoController, telefono: true),
+              _buildTextField('TELEFONO', telefonoController,
+                  telefono: true, readOnly: !_camposEditables),
             ],
           ],
         ),
@@ -189,10 +187,11 @@ class _DniScreenState extends State<DniScreen> {
   }
 
   Widget _buildTextField(String label, TextEditingController controller,
-      {bool telefono = false}) {
+      {bool telefono = false, bool readOnly = false}) {
     return TextField(
       controller: controller,
       keyboardType: telefono ? TextInputType.phone : TextInputType.text,
+      readOnly: readOnly,
       decoration: InputDecoration(
         labelText: label,
         labelStyle: TextStyle(color: Colors.lightBlue),

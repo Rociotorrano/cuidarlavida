@@ -134,51 +134,44 @@ Future<List<Login>?> login(
 
 //?TRAER LOS DNI
 
-Future<List> traerDni(String dni) async {
-  var url = Uri.parse('http://11.11.15.8:5011/traerDni');
+Future<List<dynamic>> traerDni(String dni) async {
+  var url = Uri.parse('http://11.11.15.20:5011/traerDni');
 
   try {
-    if (dni != '') {
+    if (dni.isNotEmpty) {
       final response = await http.post(
         url,
         headers: <String, String>{
           'Content-Type': 'application/json; charset=UTF-8',
           'Authorization': 'Bearer ${globals.miTokenGlobal}',
         },
-        body: jsonEncode({
-          "dni": dni,
-        }),
+        body: jsonEncode({"dni": dni}),
       );
 
       if (response.statusCode == 200) {
         final dynamic result = jsonDecode(response.body);
 
-        if (result is List) {
+        if (result is List && result.isNotEmpty) {
           return result;
-        } else if (result is Map) {
-          print('Received a map:');
-          result.forEach((key, value) {
-            print('$key: $value');
-          });
-          return [];
         } else {
-          print(
-              'Error: Expected a list or a map but received a ${result.runtimeType}');
+          print('No se encontró un array válido o está vacío');
           return [];
         }
       } else {
+        print('Error en la respuesta del servidor: ${response.statusCode}');
         return [];
       }
     } else {
+      print('El DNI está vacío');
       return [];
     }
   } catch (e) {
-    print('ocurrio un error: $e');
+    print('Ocurrió un error: $e');
     return [];
   }
 }
 
-//?FUNCION PARA GUARDAR DATOS DE LA MOTO
+//?FUNCION PARA TRAER DATOS DE LA MOTO
 
 Future<void> traerDominioMoto(BuildContext context, String dominio,
     Object marca, String modelo, String cilindrada, int siguiente) async {
