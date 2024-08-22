@@ -36,20 +36,21 @@ class _DniScreenState extends State<DniScreen> {
     try {
       final List<dynamic> resultado = await traerDni(dniController.text);
       if (resultado.isNotEmpty) {
-        // Si se encuentra información, llenar los campos con los datos obtenidos.
+        print(
+            'Datos recibidos: ${resultado[0]}'); // Verifica los datos recibidos
         setState(() {
           nombreController.text = resultado[0]["nombre"] ?? "";
           apellidoController.text = resultado[0]["apellido"] ?? "";
-          telefonoController.text = resultado[0]["telefono"] ?? "";
+          telefonoController.text = resultado[0]["telefono"] ??
+              ""; // Asegúrate de que este valor esté presente
           _mostrarCampos = true;
-          _camposEditables = false; // Hacer los campos no editables
+          _camposEditables = false;
         });
       } else {
-        // Si no se encuentra información, mostrar mensaje y habilitar la entrada manual
         _mostrarMensajeGuardado('NO SE ENCONTRÓ INFORMACIÓN');
         setState(() {
           _mostrarCampos = true;
-          _camposEditables = true; // Hacer los campos editables
+          _camposEditables = true;
           nombreController.clear();
           apellidoController.clear();
           telefonoController.clear();
