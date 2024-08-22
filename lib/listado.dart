@@ -80,6 +80,8 @@ class _ListadoScreenState extends State<ListadoScreen> {
   final TextEditingController marcaController = TextEditingController();
   final TextEditingController modeloController = TextEditingController();
   final TextEditingController cilindradaController = TextEditingController();
+  bool _mostrarCampos = false;
+  bool _camposEditables = true;
 
   String dominio = '', marca = '', modelo = '', cilindrada = '';
   String pkcontrol_moto = '';
@@ -115,6 +117,37 @@ class _ListadoScreenState extends State<ListadoScreen> {
       });
       Provider.of<ListadoData>(context, listen: false)
           .setImage(File(pickedImage.path));
+    }
+  }
+
+  Future<void> _consultaDominio() async {
+    try {
+      final List<dynamic> resultado =
+          await traerDominioMoto(dominioController.text);
+
+      print('Resultado de la consulta: $resultado');
+
+      if (resultado.isNotEmpty) {
+        setState(() {
+          marcaController.text = resultado[0]["marca"] ?? "";
+          modeloController.text = resultado[0]["modelo"] ?? "";
+          cilindradaController.text = resultado[0]["cilindrada"] ?? "";
+          _mostrarCampos = true;
+          _camposEditables = false; // Hacer los campos no editables
+        });
+      } else {
+        _mostrarMensajeGuardado('NO SE ENCONTRÓ INFORMACIÓN');
+        setState(() {
+          _mostrarCampos = true;
+          _camposEditables = true; // Hacer los campos editables
+          marcaController.clear();
+          modeloController.clear();
+          cilindradaController.clear();
+        });
+      }
+    } catch (e) {
+      print('Error en la solicitud: $e');
+      _mostrarMensajeGuardado('Error en la solicitud. Inténtelo de nuevo.');
     }
   }
 
@@ -285,7 +318,7 @@ class _ListadoScreenState extends State<ListadoScreen> {
                   color: Colors.lightBlue),
             ),
             SizedBox(height: 16),
-            _buildTextField('DOMINIO:', dominioController),
+            _buildDominioField(),
             SizedBox(height: 16),
             _buildTextField('MARCA:', marcaController),
             SizedBox(height: 16),
@@ -296,6 +329,34 @@ class _ListadoScreenState extends State<ListadoScreen> {
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildDominioField() {
+    return Row(
+      children: <Widget>[
+        Expanded(
+          child: _buildTextField('DOMINIO:', dominioController),
+        ),
+        SizedBox(width: 8),
+        GestureDetector(
+          onTap: () async {
+            await _consultaDominio();
+          },
+          child: Container(
+            padding: EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: Colors.blue,
+            ),
+            child: Icon(
+              Icons.search,
+              color: Colors.white,
+              size: 24,
+            ),
+          ),
+        ),
+      ],
     );
   }
 

@@ -171,9 +171,8 @@ Future<List<dynamic>> traerDni(String dni) async {
   }
 }
 
-//?FUNCION PARA TRAER DATOS DE LA MOTO
 Future<List<dynamic>> traerDominioMoto(String dominio) async {
-  var url = Uri.parse('http://11.11.15.20:5011/traerDni');
+  var url = Uri.parse('http://11.11.15.20:5011/traerDominioMoto');
 
   try {
     if (dominio.isNotEmpty) {
@@ -185,6 +184,9 @@ Future<List<dynamic>> traerDominioMoto(String dominio) async {
         },
         body: jsonEncode({"dominio": dominio}),
       );
+
+      print('Status Code: ${response.statusCode}');
+      print('Response Body: ${response.body}');
 
       if (response.statusCode == 200) {
         final dynamic result = jsonDecode(response.body);
