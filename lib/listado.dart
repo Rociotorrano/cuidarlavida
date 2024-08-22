@@ -423,7 +423,7 @@ class _ListadoScreenState extends State<ListadoScreen> {
                 return;
               }
 
-              // Asegúrate de definir estos métodos
+              //GUARDA LA INFORMACION
               cargarFotoControlMoto(pkcontrol_moto, image!);
               cargarControlMoto(pkpersona_app as BuildContext, pkmoto_app,
                   latitud, longitud, context as String, 1);
