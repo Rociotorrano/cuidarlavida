@@ -1,22 +1,30 @@
-//ME TIENE QUE MOSTRAR LAS INFRACCIONES QUE TIENE, CUANTAS, DONDE Y CUANDO
-
 import 'package:flutter/material.dart';
 
 class OjoScreen extends StatelessWidget {
   final String dni;
-  final bool? tieneInfracciones;
+  final List<dynamic> infracciones;
 
-  OjoScreen({required this.dni, required this.tieneInfracciones});
+  OjoScreen({required this.dni, required this.infracciones});
 
   @override
   Widget build(BuildContext context) {
+    final List<Map<String, dynamic>> infraccionesData = infracciones
+        .where(
+            (item) => item['control'] != null) // Filtra solo las infracciones
+        .map((item) => {
+              'control': item['control'],
+              'fecha': item['fecha'],
+              'latitud': item['latitud'],
+              'longitud': item['longitud'],
+            })
+        .toList();
+
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
         backgroundColor: Colors.lightBlue,
         iconTheme: IconThemeData(
-          color:
-              Colors.white, // Cambia el color del ícono de retroceso a blanco
+          color: Colors.white,
         ),
       ),
       body: Padding(
@@ -26,11 +34,21 @@ class OjoScreen extends StatelessWidget {
           children: <Widget>[
             SizedBox(height: 16),
             Text(
-              tieneInfracciones == true
-                  ? 'Tiene infracciones'
-                  : 'No tiene infracciones',
+              infraccionesData.isNotEmpty
+                  ? 'Tiene ${infraccionesData.length} infracción(es)'
+                  : '',
               style: TextStyle(fontSize: 18),
             ),
+            SizedBox(height: 16),
+            if (infraccionesData.isNotEmpty)
+              ...infraccionesData.map((item) => ListTile(
+                    title: Text('Control: ${item['control']}'),
+                    subtitle: Text('Fecha: ${item['fecha']}'),
+                    trailing: Text(
+                        'Lat: ${item['latitud']} - Lon: ${item['longitud']}'),
+                  ))
+            else
+              Center(child: Text('No posee infracciones')),
           ],
         ),
       ),

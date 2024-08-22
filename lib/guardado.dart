@@ -172,51 +172,40 @@ Future<List<dynamic>> traerDni(String dni) async {
 }
 
 //?FUNCION PARA TRAER DATOS DE LA MOTO
-
-Future<void> traerDominioMoto(BuildContext context, String dominio,
-    Object marca, String modelo, String cilindrada, int siguiente) async {
-  var url = Uri.parse('http://11.11.15.8:5011/traerDominioMoto');
-  print('''
-dominio: $dominio
-marca:$marca
-modelo:$modelo
-cilindrada:$cilindrada
-''');
+Future<List<dynamic>> traerDominioMoto(String dominio) async {
+  var url = Uri.parse('http://11.11.15.20:5011/traerDni');
 
   try {
-    var response = await http.post(
-      url,
-      headers: <String, String>{
-        'Content-Type': 'application/json; charset=UTF-8',
-        'Authorization': 'Bearer ${globals.miTokenGlobal}',
-      },
-      body: jsonEncode({
-        "dominio": dominio,
-        "marca": marca,
-        "modelo": modelo,
-        "cilindrada": cilindrada
-      }),
-    );
+    if (dominio.isNotEmpty) {
+      final response = await http.post(
+        url,
+        headers: <String, String>{
+          'Content-Type': 'application/json; charset=UTF-8',
+          'Authorization': 'Bearer ${globals.miTokenGlobal}',
+        },
+        body: jsonEncode({"dominio": dominio}),
+      );
 
-    if (response.statusCode == 200) {
-      print('Datos guardados exitosamente.');
+      if (response.statusCode == 200) {
+        final dynamic result = jsonDecode(response.body);
 
-      if (siguiente == 1)
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (context) => DNI()),
-        );
-      return null;
+        if (result is List && result.isNotEmpty) {
+          return result;
+        } else {
+          print('No se encontró un array válido o está vacío');
+          return [];
+        }
+      } else {
+        print('Error en la respuesta del servidor: ${response.statusCode}');
+        return [];
+      }
     } else {
-      print('La respuesta es incorrecta.');
-      var data;
-      _mostrarMensajeGuardar(context, data['error'], 0);
-      return null;
+      print('El dominio está vacío');
+      return [];
     }
-  } catch (error) {
-    print('Error al intentar guardar datos: $error');
-    _mostrarMensajeGuardar(context, 'Ocurrio un error, intente nuevamente.', 0);
-    return null;
+  } catch (e) {
+    print('Ocurrió un error: $e');
+    return [];
   }
 }
 
@@ -252,12 +241,12 @@ Future<void> cargarFotoControlMoto(
 
 //?FUNCION PARA GUARDAR DATOS DE LA MULTA
 
-Future<void> cargarControlMoto(BuildContext context, String pkpersona_app,
-    String pkmoto_app, String latitud, String longitud, int siguiente) async {
+Future<void> cargarControlMoto(BuildContext context, String persona,
+    String moto, String latitud, String longitud, int siguiente) async {
   var url = Uri.parse('http://11.11.15.8:5011/cargarControlMoto');
   print('''
-    pkpersona_app: $pkpersona_app
-    pkmoto_app:$pkmoto_app
+    pkpersona_app: $persona
+    pkmoto_app:$moto
     latitud:$latitud
     longitud:$longitud
 ''');
@@ -270,8 +259,8 @@ Future<void> cargarControlMoto(BuildContext context, String pkpersona_app,
         'Authorization': 'Bearer ${globals.miTokenGlobal}',
       },
       body: jsonEncode({
-        "pkpersona_app": pkpersona_app,
-        "pkmoto_app": pkmoto_app,
+        "pkpersona_app": persona,
+        "pkmoto_app": moto,
         "latitud": latitud,
         "longitud": longitud
       }),
@@ -301,44 +290,39 @@ Future<void> cargarControlMoto(BuildContext context, String pkpersona_app,
 
 //?FUNCION PARA TRAER CONTROLES
 
-Future<void> traerControles(
-    BuildContext context, String pkpersona_app, int siguiente) async {
-  var url = Uri.parse('http://11.11.15.8:5011/traerControles');
-  print('''
-pkpersona_app: $pkpersona_app
-
-''');
+Future<List<Map<String, dynamic>>> traerControles(String pkpersona_app) async {
+  var url = Uri.parse('http://11.11.15.20:5011/traerDni');
 
   try {
-    var response = await http.post(
-      url,
-      headers: <String, String>{
-        'Content-Type': 'application/json; charset=UTF-8',
-        'Authorization': 'Bearer ${globals.miTokenGlobal}',
-      },
-      body: jsonEncode({
-        "pkpersona_app": pkpersona_app,
-      }),
-    );
+    if (pkpersona_app.isNotEmpty) {
+      final response = await http.post(
+        url,
+        headers: <String, String>{
+          'Content-Type': 'application/json; charset=UTF-8',
+          'Authorization': 'Bearer ${globals.miTokenGlobal}',
+        },
+        body: jsonEncode({"pkpersona_app": pkpersona_app}),
+      );
 
-    if (response.statusCode == 200) {
-      print('Datos guardados exitosamente.');
+      if (response.statusCode == 200) {
+        final result = jsonDecode(response.body);
 
-      if (siguiente == 1)
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (context) => DNI()),
-        );
-      return null;
+        if (result is List && result.isNotEmpty) {
+          return List<Map<String, dynamic>>.from(result);
+        } else {
+          print('No se encontró un array válido o está vacío');
+          return [];
+        }
+      } else {
+        print('Error en la respuesta del servidor: ${response.statusCode}');
+        return [];
+      }
     } else {
-      print('La respuesta es incorrecta.');
-      var data;
-      _mostrarMensajeGuardar(context, data['error'], 0);
-      return null;
+      print('El dominio está vacío');
+      return [];
     }
-  } catch (error) {
-    print('Error al intentar guardar datos: $error');
-    _mostrarMensajeGuardar(context, 'Ocurrio un error, intente nuevamente.', 0);
-    return null;
+  } catch (e) {
+    print('Ocurrió un error: $e');
+    return [];
   }
 }

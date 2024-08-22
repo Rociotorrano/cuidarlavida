@@ -29,11 +29,28 @@ class ListadoApp extends StatelessWidget {
 
 class ListadoData extends ChangeNotifier {
   File? _image;
+  String _pkpersona_app = '';
+  String _pkmoto_app = '';
+  String _latitud = '';
+  String _longitud = '';
 
   File? get image => _image;
+  String get pkpersona_app => _pkpersona_app;
+  String get pkmoto_app => _pkmoto_app;
+  String get latitud => _latitud;
+  String get longitud => _longitud;
 
   void setImage(File image) {
     _image = image;
+    notifyListeners();
+  }
+
+  void setDatos(String pkpersona_app, String pkmoto_app, String latitud,
+      String longitud) {
+    _pkpersona_app = pkpersona_app;
+    _pkmoto_app = pkmoto_app;
+    _latitud = latitud;
+    _longitud = longitud;
     notifyListeners();
   }
 }
@@ -44,6 +61,14 @@ class ListadoScreen extends StatefulWidget {
 }
 
 class _ListadoScreenState extends State<ListadoScreen> {
+  String pkpersona_app = '';
+  String pkmoto_app = '';
+  String latitud = '';
+  String longitud = '';
+  File? image;
+  List<dynamic> infracciones = [];
+  final String dni = '';
+
   final List<Item> items = [
     Item(name: 'Casco'),
     Item(name: 'Registro'),
@@ -59,9 +84,25 @@ class _ListadoScreenState extends State<ListadoScreen> {
   String dominio = '', marca = '', modelo = '', cilindrada = '';
   String pkcontrol_moto = '';
 
-  File? image;
   List<XFile>? _images = [];
   final ImagePicker picker = ImagePicker();
+
+  @override
+  void initState() {
+    super.initState();
+    _cargarInfracciones();
+  }
+
+  Future<void> _cargarInfracciones() async {
+    try {
+      final List<dynamic> result = await traerControles(dni);
+      setState(() {
+        infracciones = result;
+      });
+    } catch (e) {
+      print('Error al cargar infracciones: $e');
+    }
+  }
 
   Future<void> _pickImage() async {
     final XFile? pickedImage =
@@ -132,10 +173,11 @@ class _ListadoScreenState extends State<ListadoScreen> {
             Navigator.push(
               context,
               MaterialPageRoute(
-                  builder: (context) => OjoScreen(
-                        dni: '',
-                        tieneInfracciones: null,
-                      )),
+                builder: (context) => OjoScreen(
+                  dni: dni,
+                  infracciones: infracciones,
+                ),
+              ),
             );
           },
         ),
@@ -320,7 +362,10 @@ class _ListadoScreenState extends State<ListadoScreen> {
                 return;
               }
 
+              // Asegúrate de definir estos métodos
               cargarFotoControlMoto(pkcontrol_moto, image!);
+              cargarControlMoto(pkpersona_app as BuildContext, pkmoto_app,
+                  latitud, longitud, context as String, 1);
               _mostrarMensajeGuardado('Guardado con Éxito');
             },
             child: const Text(
