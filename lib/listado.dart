@@ -115,7 +115,7 @@ class _ListadoScreenState extends State<ListadoScreen> {
         _images!.add(pickedImage);
         image = File(pickedImage.path);
       });
-      Provider.of<ListadoData>(context, listen: false)
+      Provider.of<ListadoData>(context as BuildContext, listen: false)
           .setImage(File(pickedImage.path));
     }
   }
@@ -152,7 +152,7 @@ class _ListadoScreenState extends State<ListadoScreen> {
   }
 
   Future<void> _mostrarMensajeGuardado(String mensaje) async {
-    ScaffoldMessenger.of(context).showSnackBar(
+    ScaffoldMessenger.of(context as BuildContext).showSnackBar(
       SnackBar(
         content: Text(mensaje),
         duration: const Duration(seconds: 2),
@@ -188,7 +188,7 @@ class _ListadoScreenState extends State<ListadoScreen> {
       leading: IconButton(
         icon: Icon(Icons.arrow_back, color: Colors.white),
         onPressed: () {
-          Navigator.pop(context);
+          Navigator.pop(context as BuildContext);
         },
       ),
       title: Text(
@@ -204,12 +204,10 @@ class _ListadoScreenState extends State<ListadoScreen> {
           icon: Icon(Icons.remove_red_eye, color: Colors.white),
           onPressed: () {
             Navigator.push(
-              context,
+              context as BuildContext,
               MaterialPageRoute(
                 builder: (context) => OjoScreen(
-                  dni: dni,
-                  infracciones: infracciones,
-                  fktipo_control: '',
+                  pkpersonaApp: '',
                 ),
               ),
             );
@@ -242,7 +240,7 @@ class _ListadoScreenState extends State<ListadoScreen> {
 
   Widget _buildInfraccionesList() {
     return Container(
-      height: MediaQuery.of(context).size.height * 0.4,
+      height: MediaQuery.of(context as BuildContext).size.height * 0.4,
       child: ListView.builder(
         itemCount: items.length,
         itemBuilder: (context, index) {
@@ -394,7 +392,7 @@ class _ListadoScreenState extends State<ListadoScreen> {
             icon: Icon(Icons.image, color: Colors.blue),
             onPressed: () {
               Navigator.push(
-                context,
+                context as BuildContext,
                 MaterialPageRoute(
                   builder: (context) => VerFotoListado(
                     imagenes:
@@ -425,9 +423,15 @@ class _ListadoScreenState extends State<ListadoScreen> {
               }
 
               //GUARDA LA INFORMACION
-              cargarFotoControlMoto(pkcontrol_moto, image!);
-              cargarControlMoto(pkpersona_app.trim() as BuildContext,
-                  pkmoto_app.trim(), latitud, longitud, context as String, 1);
+              await cargarFotoControlMoto(pkcontrol_moto, image!);
+              await cargarControlMoto(
+                context as BuildContext,
+                pkpersona_app.trim(),
+                pkmoto_app.trim(),
+                double.parse(latitud) as String,
+                double.parse(longitud) as String,
+                1,
+              );
               _mostrarMensajeGuardado('Guardado con Éxito');
             },
             child: const Text(

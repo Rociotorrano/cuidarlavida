@@ -31,6 +31,7 @@ class _DniScreenState extends State<DniScreen> {
   final TextEditingController telefonoController = TextEditingController();
   bool _mostrarCampos = false;
   bool _camposEditables = true;
+  String? pkpersonaApp;
 
   Future<void> _consultaDni() async {
     try {
@@ -41,6 +42,7 @@ class _DniScreenState extends State<DniScreen> {
           nombreController.text = resultado[0]["nombre"] ?? "";
           apellidoController.text = resultado[0]["apellido"] ?? "";
           telefonoController.text = resultado[0]["telefono"] ?? "";
+          pkpersonaApp = resultado[0]["pkpersona_app"].toString();
           _mostrarCampos = true;
           _camposEditables = false; // Hacer los campos no editables
         });
@@ -53,6 +55,7 @@ class _DniScreenState extends State<DniScreen> {
           nombreController.clear();
           apellidoController.clear();
           telefonoController.clear();
+          pkpersonaApp = null;
         });
       }
     } catch (e) {

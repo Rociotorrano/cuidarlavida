@@ -147,6 +147,7 @@ Future<List<dynamic>> traerDni(String dni) async {
         },
         body: jsonEncode({"dni": dni}),
       );
+      print('Response Body: ${response.body}');
 
       if (response.statusCode == 200) {
         final dynamic result = jsonDecode(response.body);
@@ -163,6 +164,45 @@ Future<List<dynamic>> traerDni(String dni) async {
       }
     } else {
       print('El DNI está vacío');
+      return [];
+    }
+  } catch (e) {
+    print('Ocurrió un error: $e');
+    return [];
+  }
+}
+
+//?FUNCION PARA TRAER CONTROLES QUE LE HICIERON A LA MOTO (OJO)
+
+Future<List<Map<String, dynamic>>> traerControles(String pkpersona_app) async {
+  var url = Uri.parse('http://11.11.15.20:5011/traerDni');
+
+  try {
+    if (pkpersona_app.isNotEmpty) {
+      final response = await http.post(
+        url,
+        headers: <String, String>{
+          'Content-Type': 'application/json; charset=UTF-8',
+          'Authorization': 'Bearer ${globals.miTokenGlobal}',
+        },
+        body: jsonEncode({"pkpersona_app": pkpersona_app}),
+      );
+
+      if (response.statusCode == 200) {
+        final result = jsonDecode(response.body);
+
+        if (result is List && result.isNotEmpty) {
+          return List<Map<String, dynamic>>.from(result);
+        } else {
+          print('No se encontró un array válido o está vacío');
+          return [];
+        }
+      } else {
+        print('Error en la respuesta del servidor: ${response.statusCode}');
+        return [];
+      }
+    } else {
+      print('El dominio está vacío');
       return [];
     }
   } catch (e) {
@@ -292,46 +332,7 @@ Future<void> cargarControlMoto(BuildContext context, String persona,
   }
 }
 
-//?FUNCION PARA TRAER CONTROLES
-
-Future<List<Map<String, dynamic>>> traerControles(String pkpersona_app) async {
-  var url = Uri.parse('http://11.11.15.20:5011/traerDni');
-
-  try {
-    if (pkpersona_app.isNotEmpty) {
-      final response = await http.post(
-        url,
-        headers: <String, String>{
-          'Content-Type': 'application/json; charset=UTF-8',
-          'Authorization': 'Bearer ${globals.miTokenGlobal}',
-        },
-        body: jsonEncode({"pkpersona_app": pkpersona_app}),
-      );
-
-      if (response.statusCode == 200) {
-        final result = jsonDecode(response.body);
-
-        if (result is List && result.isNotEmpty) {
-          return List<Map<String, dynamic>>.from(result);
-        } else {
-          print('No se encontró un array válido o está vacío');
-          return [];
-        }
-      } else {
-        print('Error en la respuesta del servidor: ${response.statusCode}');
-        return [];
-      }
-    } else {
-      print('El dominio está vacío');
-      return [];
-    }
-  } catch (e) {
-    print('Ocurrió un error: $e');
-    return [];
-  }
-}
-
-//?TRAER LOS LOS TIPOS DE CONTROL QUE SE LE HICIERON A LAS MOTOS
+//?GUARDA EL TIPO DE CONTROL QUE LE HICIERON A LA MOTO
 
 Future<List<dynamic>> tipoControles(String fktipo_control) async {
   var url = Uri.parse('http://11.11.15.20:5011/tipoControles');

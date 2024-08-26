@@ -2,91 +2,55 @@ import 'package:cuidar_la_vida/guardado.dart';
 import 'package:flutter/material.dart';
 
 class OjoScreen extends StatefulWidget {
-  final String dni;
-  final String fktipo_control;
+  final String pkpersonaApp;
 
-  OjoScreen(
-      {required this.dni,
-      required this.fktipo_control,
-      required List infracciones});
+  OjoScreen({required this.pkpersonaApp});
 
   @override
   _OjoScreenState createState() => _OjoScreenState();
 }
 
 class _OjoScreenState extends State<OjoScreen> {
-  late Future<List<dynamic>> _infraccionesFuture;
+  List<Map<String, dynamic>> controles = [];
 
   @override
   void initState() {
     super.initState();
-    _infraccionesFuture = tipoControles(widget.fktipo_control);
+    _cargarControles();
+  }
+
+  Future<void> _cargarControles() async {
+    final resultado = await traerControles(widget.pkpersonaApp);
+    setState(() {
+      controles = resultado;
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
       appBar: AppBar(
         backgroundColor: const Color(0xFF40A5DD),
+        title: Text(
+          'Control de Multas',
+          style: TextStyle(color: Colors.white),
+        ),
         iconTheme: IconThemeData(
           color: Colors.white,
         ),
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: FutureBuilder<List<dynamic>>(
-          future: _infraccionesFuture,
-          builder: (context, snapshot) {
-            if (snapshot.connectionState == ConnectionState.waiting) {
-              return Center(child: CircularProgressIndicator());
-            } else if (snapshot.hasError) {
-              return Center(child: Text('Error al cargar los datos'));
-            } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
-              return Center(child: Text('No posee infracciones'));
-            } else {
-              final List<Map<String, dynamic>> infraccionesData = snapshot.data!
-                  .where((item) => item['control'] != null)
-                  .map((item) => {
-                        'control': item['control'],
-                        'fecha': item['fecha'],
-                        'latitud': item['latitud'],
-                        'longitud': item['longitud'],
-                      })
-                  .toList();
-
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  SizedBox(height: 16),
-                  Text(
-                    infraccionesData.isNotEmpty
-                        ? 'Tiene ${infraccionesData.length} infracción(es)'
-                        : '',
-                    style: TextStyle(fontSize: 18),
-                  ),
-                  SizedBox(height: 16),
-                  if (infraccionesData.isNotEmpty)
-                    Expanded(
-                      child: ListView.builder(
-                        itemCount: infraccionesData.length,
-                        itemBuilder: (context, index) {
-                          final item = infraccionesData[index];
-                          return ListTile(
-                            title: Text('Control: ${item['control']}'),
-                            subtitle: Text('Fecha: ${item['fecha']}'),
-                            trailing: Text(
-                                'Lat: ${item['latitud']} - Lon: ${item['longitud']}'),
-                          );
-                        },
-                      ),
-                    ),
-                ],
-              );
-            }
-          },
-        ),
-      ),
+      body: controles.isEmpty
+          ? Center(child: Text('No hay multas asociadas a este DNI.'))
+          : ListView.builder(
+              itemCount: controles.length,
+              itemBuilder: (context, index) {
+                return ListTile(
+                  title: Text('Multa: ${controles[index]['control']}'),
+                  subtitle: Text('Fecha: ${controles[index]['fecha']}'),
+                  // Puedes agregar más detalles según lo necesites
+                );
+              },
+            ),
     );
   }
 }
