@@ -209,6 +209,7 @@ class _ListadoScreenState extends State<ListadoScreen> {
                 builder: (context) => OjoScreen(
                   dni: dni,
                   infracciones: infracciones,
+                  fktipo_control: '',
                 ),
               ),
             );
@@ -425,8 +426,8 @@ class _ListadoScreenState extends State<ListadoScreen> {
 
               //GUARDA LA INFORMACION
               cargarFotoControlMoto(pkcontrol_moto, image!);
-              cargarControlMoto(pkpersona_app as BuildContext, pkmoto_app,
-                  latitud, longitud, context as String, 1);
+              cargarControlMoto(pkpersona_app.trim() as BuildContext,
+                  pkmoto_app.trim(), latitud, longitud, context as String, 1);
               _mostrarMensajeGuardado('Guardado con Éxito');
             },
             child: const Text(

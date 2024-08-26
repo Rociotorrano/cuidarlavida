@@ -171,6 +171,8 @@ Future<List<dynamic>> traerDni(String dni) async {
   }
 }
 
+//?TRAER LOS LOS DOMINIOS DE LAS MOTOS
+
 Future<List<dynamic>> traerDominioMoto(String dominio) async {
   var url = Uri.parse('http://11.11.15.20:5011/traerDominioMoto');
 
@@ -321,6 +323,48 @@ Future<List<Map<String, dynamic>>> traerControles(String pkpersona_app) async {
       }
     } else {
       print('El dominio está vacío');
+      return [];
+    }
+  } catch (e) {
+    print('Ocurrió un error: $e');
+    return [];
+  }
+}
+
+//?TRAER LOS LOS TIPOS DE CONTROL QUE SE LE HICIERON A LAS MOTOS
+
+Future<List<dynamic>> tipoControles(String fktipo_control) async {
+  var url = Uri.parse('http://11.11.15.20:5011/tipoControles');
+
+  try {
+    if (fktipo_control.isNotEmpty) {
+      final response = await http.post(
+        url,
+        headers: <String, String>{
+          'Content-Type': 'application/json; charset=UTF-8',
+          'Authorization': 'Bearer ${globals.miTokenGlobal}',
+        },
+        body: jsonEncode({"fktipo_control": fktipo_control}),
+      );
+
+      print('Status Code: ${response.statusCode}');
+      print('Response Body: ${response.body}');
+
+      if (response.statusCode == 200) {
+        final dynamic result = jsonDecode(response.body);
+
+        if (result is List && result.isNotEmpty) {
+          return result;
+        } else {
+          print('No se encontró un array válido o está vacío');
+          return [];
+        }
+      } else {
+        print('Error en la respuesta del servidor: ${response.statusCode}');
+        return [];
+      }
+    } else {
+      print('El tipo de control está vacío');
       return [];
     }
   } catch (e) {
