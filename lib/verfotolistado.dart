@@ -41,7 +41,7 @@ class _VerFotoListadoState extends State<VerFotoListado> {
               });
               if (!_isCargando) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text("GUARDADO EXITOSO")),
+                  SnackBar(content: Text("Guardado con Éxito")),
                 );
               }
             },

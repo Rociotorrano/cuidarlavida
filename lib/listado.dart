@@ -136,7 +136,7 @@ class _ListadoScreenState extends State<ListadoScreen> {
           _camposEditables = false; // Hacer los campos no editables
         });
       } else {
-        _mostrarMensajeGuardado('NO SE ENCONTRÓ INFORMACIÓN');
+        _mostrarMensajeGuardado('No se encontro información');
         setState(() {
           _mostrarCampos = true;
           _camposEditables = true; // Hacer los campos editables

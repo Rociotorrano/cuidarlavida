@@ -46,7 +46,7 @@ class _DniScreenState extends State<DniScreen> {
         });
       } else {
         // Si no se encuentra información, mostrar mensaje y habilitar la entrada manual
-        _mostrarMensajeGuardado('NO SE ENCONTRÓ INFORMACIÓN');
+        _mostrarMensajeGuardado('No se encontro información');
         setState(() {
           _mostrarCampos = true;
           _camposEditables = true; // Hacer los campos editables
