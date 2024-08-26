@@ -85,6 +85,7 @@ class _ListadoScreenState extends State<ListadoScreen> {
 
   String dominio = '', marca = '', modelo = '', cilindrada = '';
   String pkcontrol_moto = '';
+  String fktipo_control = '';
 
   List<XFile>? _images = [];
   final ImagePicker picker = ImagePicker();
@@ -432,6 +433,7 @@ class _ListadoScreenState extends State<ListadoScreen> {
                 double.parse(longitud) as String,
                 1,
               );
+              await tipoControles(fktipo_control);
               _mostrarMensajeGuardado('Guardado con Éxito');
             },
             child: const Text(
