@@ -22,7 +22,7 @@ class OjoScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
-        backgroundColor: Colors.lightBlue,
+        backgroundColor: const Color(0xFF40A5DD),
         iconTheme: IconThemeData(
           color: Colors.white,
         ),
