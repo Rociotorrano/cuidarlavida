@@ -6,17 +6,16 @@ import 'package:flutter/material.dart';
 void main() => runApp(VerFotoListado(
       pkcontrol_moto: '',
       fotos: [],
-      imagenes: [],
     ));
 
 class VerFotoListado extends StatefulWidget {
   final String pkcontrol_moto;
   final List<File> fotos;
 
-  VerFotoListado(
-      {required this.fotos,
-      required this.pkcontrol_moto,
-      required List<File> imagenes});
+  VerFotoListado({
+    required this.fotos,
+    required this.pkcontrol_moto,
+  });
 
   @override
   _VerFotoListadoState createState() => _VerFotoListadoState();

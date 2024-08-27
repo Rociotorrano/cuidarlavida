@@ -27,29 +27,30 @@ class ListadoApp extends StatelessWidget {
 }
 
 class ListadoData extends ChangeNotifier {
-  File? _image;
+  File? _foto;
   String _pkpersona_app = '';
   String _pkmoto_app = '';
   String _latitud = '';
   String _longitud = '';
 
-  File? get image => _image;
+  File? get foto => _foto;
   String get pkpersona_app => _pkpersona_app;
   String get pkmoto_app => _pkmoto_app;
   String get latitud => _latitud;
   String get longitud => _longitud;
 
-  void setImage(File image) {
-    _image = image;
-    notifyListeners();
-  }
-
   void setDatos(String pkpersona_app, String pkmoto_app, String latitud,
-      String longitud) {
+      String longitud, String foto) {
     _pkpersona_app = pkpersona_app;
     _pkmoto_app = pkmoto_app;
     _latitud = latitud;
     _longitud = longitud;
+    _foto = File(foto);
+    notifyListeners();
+  }
+
+  void setFoto(File foto) {
+    _foto = foto;
     notifyListeners();
   }
 }
@@ -60,21 +61,14 @@ class ListadoScreen extends StatefulWidget {
 }
 
 class _ListadoScreenState extends State<ListadoScreen> {
+  String pkcontrol_moto = '';
+  String fktipo_control = '';
   String pkpersona_app = '';
   String pkmoto_app = '';
   String latitud = '';
   String longitud = '';
   File? image;
-  List<dynamic> infracciones = [];
-  final String dni = '';
-
-  final List<Item> items = [
-    Item(name: 'Casco'),
-    Item(name: 'Registro'),
-    Item(name: 'Seguro'),
-    Item(name: 'Licencia'),
-  ];
-
+  List<dynamic> infraccionesDatos = [];
   final TextEditingController dominioController = TextEditingController();
   final TextEditingController marcaController = TextEditingController();
   final TextEditingController modeloController = TextEditingController();
@@ -82,43 +76,12 @@ class _ListadoScreenState extends State<ListadoScreen> {
   bool _mostrarCampos = false;
   bool _camposEditables = true;
 
-  String dominio = '', marca = '', modelo = '', cilindrada = '';
-  String pkcontrol_moto = '';
-  String fktipo_control = '';
-
-  List<XFile>? _images = [];
-  final ImagePicker picker = ImagePicker();
-
-  @override
-  void initState() {
-    super.initState();
-    _cargarInfracciones();
-  }
-
-  Future<void> _cargarInfracciones() async {
-    try {
-      final List<dynamic> result = await traerControles(dni);
-      setState(() {
-        infracciones = result;
-      });
-    } catch (e) {
-      print('Error al cargar infracciones: $e');
-    }
-  }
-
-  Future<void> _pickImage() async {
-    final XFile? pickedImage =
-        await picker.pickImage(source: ImageSource.camera);
-    if (pickedImage != null) {
-      setState(() {
-        _images ??= [];
-        _images!.add(pickedImage);
-        image = File(pickedImage.path);
-      });
-      Provider.of<ListadoData>(context as BuildContext, listen: false)
-          .setImage(File(pickedImage.path));
-    }
-  }
+  final List<Item> items = [
+    Item(name: 'Casco'),
+    Item(name: 'Registro'),
+    Item(name: 'Seguro'),
+    Item(name: 'Licencia'),
+  ];
 
   Future<void> _consultaDominio() async {
     try {
@@ -136,7 +99,6 @@ class _ListadoScreenState extends State<ListadoScreen> {
           _camposEditables = false; // Hacer los campos no editables
         });
       } else {
-        _mostrarMensajeGuardado('No se encontro información');
         setState(() {
           _mostrarCampos = true;
           _camposEditables = true; // Hacer los campos editables
@@ -147,17 +109,7 @@ class _ListadoScreenState extends State<ListadoScreen> {
       }
     } catch (e) {
       print('Error en la solicitud: $e');
-      _mostrarMensajeGuardado('Error en la solicitud. Inténtelo de nuevo.');
     }
-  }
-
-  Future<void> _mostrarMensajeGuardado(String mensaje) async {
-    ScaffoldMessenger.of(context as BuildContext).showSnackBar(
-      SnackBar(
-        content: Text(mensaje),
-        duration: const Duration(seconds: 2),
-      ),
-    );
   }
 
   void _seleccionInfracciones() {
@@ -165,6 +117,39 @@ class _ListadoScreenState extends State<ListadoScreen> {
       item.infracciones = item.isSelected == true ? 1 : 0;
     }
     setState(() {});
+  }
+
+  Future<void> _sacarFoto(int index) async {
+    final ImagePicker _picker = ImagePicker();
+    final XFile? image = await _picker.pickImage(source: ImageSource.camera);
+
+    if (image != null) {
+      File file = File(image.path);
+      setState(() {
+        if (infraccionesDatos[index]['fotos'] == null) {
+          infraccionesDatos[index]['fotos'] = <File>[];
+        }
+        infraccionesDatos[index]['fotos'].add(file);
+      });
+    }
+  }
+
+  Future<void> _guardarDatos() async {
+    if (infraccionesDatos.isNotEmpty) {
+      // Aquí guardas la información y las fotos
+      for (var data in infraccionesDatos) {
+        await cargarFotoControlMoto(pkcontrol_moto, data['fotos']);
+        await cargarControlMoto(
+          context,
+          pkpersona_app.trim(),
+          pkmoto_app.trim(),
+          latitud.toString(),
+          longitud.toString(),
+          1,
+        );
+        await tipoControles(fktipo_control);
+      }
+    } else {}
   }
 
   @override
@@ -176,6 +161,18 @@ class _ListadoScreenState extends State<ListadoScreen> {
       appBar: _buildAppBar(texto, size),
       body: _buildBody(),
       floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
+      floatingActionButton: FloatingActionButton(
+        onPressed: () => Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => VerFotoListado(
+              pkcontrol_moto: pkcontrol_moto, // Pass the required parameters
+              fotos: infraccionesDatos[]['fotos'] ?? [],
+            ),
+          ),
+        ),
+        child: Icon(Icons.photo_library),
+      ),
     );
   }
 
@@ -185,12 +182,6 @@ class _ListadoScreenState extends State<ListadoScreen> {
       backgroundColor: const Color(0xFF40A5DD),
       centerTitle: true,
       toolbarHeight: 150.0,
-      leading: IconButton(
-        icon: Icon(Icons.arrow_back, color: Colors.white),
-        onPressed: () {
-          Navigator.pop(context as BuildContext);
-        },
-      ),
       title: Text(
         'LISTADO',
         style: size.width >= 400
@@ -223,29 +214,34 @@ class _ListadoScreenState extends State<ListadoScreen> {
     );
   }
 
-  Widget _buildInfraccionesList() {
-    return Container(
-      height: MediaQuery.of(context as BuildContext).size.height * 0.4,
-      child: ListView.builder(
-        itemCount: items.length,
-        itemBuilder: (context, index) {
-          return ListTile(
-            title: Text(items[index].name),
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                _buildRadioButton(items[index], 'Sí', false),
-                _buildRadioButton(items[index], 'No', true),
-                _buildInfraccionesCount(items[index]),
-              ],
-            ),
-          );
-        },
-      ),
-    );
-  }
+Widget _buildInfraccionesList() {
+  return Container(
+    height: MediaQuery.of(context).size.height * 0.4,
+    child: ListView.builder(
+      itemCount: items.length,
+      itemBuilder: (context, index) {
+        return ListTile(
+          title: Text(items[index].name),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              _buildRadioButton(items[index], 'Sí', false, index),
+              _buildRadioButton(items[index], 'No', true, index),
+              IconButton(
+                icon: Icon(Icons.camera_alt, color: Colors.blue),
+                onPressed: () {
+                  _sacarFoto(index);
+                },
+              ),
+            ],
+          ),
+        );
+      },
+    ),
+  );
+}
 
-  Widget _buildRadioButton(Item item, String label, bool value) {
+  Widget _buildRadioButton(Item item, String label, bool value, [int? index]) {
     return Row(
       children: [
         Text(label),
@@ -371,22 +367,9 @@ class _ListadoScreenState extends State<ListadoScreen> {
         children: <Widget>[
           IconButton(
             icon: Icon(Icons.camera_alt, color: Colors.blue),
-            onPressed: _pickImage,
-          ),
-          IconButton(
-            icon: Icon(Icons.image, color: Colors.blue),
             onPressed: () {
-              Navigator.push(
-                context as BuildContext,
-                MaterialPageRoute(
-                  builder: (context) => VerFotoListado(
-                    imagenes:
-                        _images!.map((xfile) => File(xfile.path)).toList(),
-                    pkcontrol_moto: pkcontrol_moto,
-                    fotos: [],
-                  ),
-                ),
-              );
+              // El index aquí debe ser el correcto para agregar fotos a la lista correcta
+              _sacarFoto(0); // Ajusta el índice según sea necesario
             },
           ),
           Spacer(),
@@ -402,24 +385,7 @@ class _ListadoScreenState extends State<ListadoScreen> {
               minimumSize: MaterialStateProperty.all(const Size(150, 40)),
             ),
             onPressed: () async {
-              if (image == null) {
-                _mostrarMensajeGuardado(
-                    'Por favor, tome una foto antes de guardar.');
-                return;
-              }
-
-              //GUARDA LA INFORMACION
-              await cargarFotoControlMoto(pkcontrol_moto, image!);
-              await cargarControlMoto(
-                context as BuildContext,
-                pkpersona_app.trim(),
-                pkmoto_app.trim(),
-                double.parse(latitud) as String,
-                double.parse(longitud) as String,
-                1,
-              );
-              await tipoControles(fktipo_control);
-              _mostrarMensajeGuardado('Guardado con Éxito');
+              await _guardarDatos();
             },
             child: const Text(
               'GUARDAR',
