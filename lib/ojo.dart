@@ -1,30 +1,11 @@
-import 'package:cuidar_la_vida/guardado.dart';
 import 'package:flutter/material.dart';
 
-class OjoScreen extends StatefulWidget {
-  final String pkpersonaApp;
+void main() => runApp(OjoScreen(dniDatos: const []));
 
-  OjoScreen({required this.pkpersonaApp});
+class OjoScreen extends StatelessWidget {
+  final List<dynamic> dniDatos;
 
-  @override
-  _OjoScreenState createState() => _OjoScreenState();
-}
-
-class _OjoScreenState extends State<OjoScreen> {
-  List<Map<String, dynamic>> controles = [];
-
-  @override
-  void initState() {
-    super.initState();
-    _cargarControles();
-  }
-
-  Future<void> _cargarControles() async {
-    final resultado = await traerControles(widget.pkpersonaApp);
-    setState(() {
-      controles = resultado;
-    });
-  }
+  const OjoScreen({Key? key, required this.dniDatos}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -39,14 +20,14 @@ class _OjoScreenState extends State<OjoScreen> {
           color: Colors.white,
         ),
       ),
-      body: controles.isEmpty
-          ? Center(child: Text('No hay multas asociadas a este DNI.'))
+      body: dniDatos.isEmpty
+          ? Center(child: Text('No posee multas.'))
           : ListView.builder(
-              itemCount: controles.length,
+              itemCount: dniDatos.length,
               itemBuilder: (context, index) {
                 return ListTile(
-                  title: Text('Multa: ${controles[index]['control']}'),
-                  subtitle: Text('Fecha: ${controles[index]['fecha']}'),
+                  title: Text('Multa: ${dniDatos[index]['control']}'),
+                  subtitle: Text('Fecha: ${dniDatos[index]['fecha']}'),
                   // Puedes agregar más detalles según lo necesites
                 );
               },

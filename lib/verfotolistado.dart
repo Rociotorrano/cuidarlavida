@@ -3,13 +3,13 @@ import 'dart:io';
 import 'package:cuidar_la_vida/guardado.dart';
 import 'package:flutter/material.dart';
 
-void main() => runApp(VerFotoListado(imagenes: [], pkcontrol_moto: ''));
+void main() => runApp(VerFotoListado(pkcontrol_moto: '', fotos: []));
 
 class VerFotoListado extends StatefulWidget {
-  final List<File> imagenes;
   final String pkcontrol_moto;
+  final List<File> fotos;
 
-  VerFotoListado({required this.imagenes, required this.pkcontrol_moto});
+  VerFotoListado({required this.fotos, required this.pkcontrol_moto});
 
   @override
   _VerFotoListadoState createState() => _VerFotoListadoState();
@@ -19,7 +19,7 @@ class _VerFotoListadoState extends State<VerFotoListado> {
   bool _isCargando = false;
   @override
   Widget build(BuildContext context) {
-    print('_verFotosListado pkcontrol_moto: ${widget.pkcontrol_moto}');
+    print('_verFotosPage pkcontrol_moto: ${widget.pkcontrol_moto}');
     return Scaffold(
       appBar: AppBar(
         title: Text('Fotos'),
@@ -32,8 +32,8 @@ class _VerFotoListadoState extends State<VerFotoListado> {
                 _isCargando =
                     true; // Indicamos que comenzamos a cargar las fotos
               });
-              for (var imagenes in widget.imagenes) {
-                await cargarFotoControlMoto(widget.pkcontrol_moto, imagenes);
+              for (var foto in widget.fotos) {
+                await cargarFotoControlMoto(widget.pkcontrol_moto, foto);
               }
               setState(() {
                 _isCargando =
@@ -41,7 +41,7 @@ class _VerFotoListadoState extends State<VerFotoListado> {
               });
               if (!_isCargando) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text("Guardado con Éxito")),
+                  SnackBar(content: Text("GUARDADO EXITOSO")),
                 );
               }
             },
@@ -51,7 +51,7 @@ class _VerFotoListadoState extends State<VerFotoListado> {
       body: Container(
         color: Colors.white,
         child: ListView.builder(
-          itemCount: widget.imagenes.length,
+          itemCount: widget.fotos.length,
           itemBuilder: (context, index) {
             return ListTile(
               leading: GestureDetector(
@@ -66,19 +66,19 @@ class _VerFotoListadoState extends State<VerFotoListado> {
                           onTap: () {
                             Navigator.of(context).pop();
                           },
-                          child: Image.file(widget.imagenes[index]),
+                          child: Image.file(widget.fotos[index]),
                         ),
                       );
                     },
                   );
                 },
-                child: Image.file(widget.imagenes[index]),
+                child: Image.file(widget.fotos[index]),
               ),
               trailing: IconButton(
                 icon: Icon(Icons.delete, color: Colors.red),
                 onPressed: () {
                   setState(() {
-                    widget.imagenes.removeAt(index);
+                    widget.fotos.removeAt(index);
                   });
                 },
               ),

@@ -147,7 +147,7 @@ Future<List<dynamic>> traerDni(String dni) async {
         },
         body: jsonEncode({"dni": dni}),
       );
-      print('Response Body: ${response.body}');
+      print('DNI: ${response.body}');
 
       if (response.statusCode == 200) {
         final dynamic result = jsonDecode(response.body);
@@ -202,7 +202,7 @@ Future<List<Map<String, dynamic>>> traerControles(String pkpersona_app) async {
         return [];
       }
     } else {
-      print('El dominio está vacío');
+      print('El control está vacío');
       return [];
     }
   } catch (e) {
@@ -227,8 +227,7 @@ Future<List<dynamic>> traerDominioMoto(String dominio) async {
         body: jsonEncode({"dominio": dominio}),
       );
 
-      print('Status Code: ${response.statusCode}');
-      print('Response Body: ${response.body}');
+      print('Dominio: ${response.body}');
 
       if (response.statusCode == 200) {
         final dynamic result = jsonDecode(response.body);
@@ -257,6 +256,7 @@ Future<List<dynamic>> traerDominioMoto(String dominio) async {
 
 Future<void> cargarFotoControlMoto(
     String pkcontrol_moto, File imagePath) async {
+  print('cargar chofer');
   var url = Uri.parse('http://11.11.15.8:5011/cargarFotoControlMoto');
 
   try {
@@ -282,7 +282,6 @@ Future<void> cargarFotoControlMoto(
     throw Exception('Ocurrió un error, intente nuevamente.');
   }
 }
-
 //?FUNCION PARA GUARDAR DATOS DE LA MULTA
 
 Future<void> cargarControlMoto(BuildContext context, String persona,
@@ -348,8 +347,7 @@ Future<List<dynamic>> tipoControles(String fktipo_control) async {
         body: jsonEncode({"fktipo_control": fktipo_control}),
       );
 
-      print('Status Code: ${response.statusCode}');
-      print('Response Body: ${response.body}');
+      print('Tipo de control: ${response.body}');
 
       if (response.statusCode == 200) {
         final dynamic result = jsonDecode(response.body);

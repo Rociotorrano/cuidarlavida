@@ -1,9 +1,10 @@
 import 'dart:io';
 
 import 'package:cuidar_la_vida/guardado.dart';
+import 'package:cuidar_la_vida/listado.dart';
+import 'package:cuidar_la_vida/ojo.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-
-import 'listado.dart';
 
 void main() {
   runApp(DNI());
@@ -32,35 +33,46 @@ class _DniScreenState extends State<DniScreen> {
   bool _mostrarCampos = false;
   bool _camposEditables = true;
   String? pkpersonaApp;
+  List<dynamic> dniDatos = [];
 
   Future<void> _consultaDni() async {
-    try {
-      final List<dynamic> resultado = await traerDni(dniController.text);
-      if (resultado.isNotEmpty) {
-        // Si se encuentra información, llenar los campos con los datos obtenidos.
+    if (dniController.text.trim().isNotEmpty) {
+      try {
+        final dynamic resultado = await traerDni(dniController.text.trim());
+
+        if (kDebugMode) {
+          print('Resultado de la solicitud: $resultado');
+        }
+
         setState(() {
-          nombreController.text = resultado[0]["nombre"] ?? "";
-          apellidoController.text = resultado[0]["apellido"] ?? "";
-          telefonoController.text = resultado[0]["telefono"] ?? "";
-          pkpersonaApp = resultado[0]["pkpersona_app"].toString();
-          _mostrarCampos = true;
-          _camposEditables = false; // Hacer los campos no editables
+          if (resultado.isNotEmpty) {
+            dniDatos = resultado;
+
+            nombreController.text = resultado[0]["nombre"] ?? "";
+            apellidoController.text = resultado[0]["apellido"] ?? "";
+            telefonoController.text = resultado[0]["telefono"] ?? "";
+            pkpersonaApp = resultado[0]["pkpersona_app"].toString();
+
+            _mostrarCampos = true;
+            _camposEditables = false;
+          } else {
+            _mostrarCampos = true;
+            _camposEditables = true;
+            nombreController.clear();
+            apellidoController.clear();
+            telefonoController.clear();
+            pkpersonaApp = null;
+            _mostrarMensajeGuardado('No se encontró información');
+          }
         });
-      } else {
-        // Si no se encuentra información, mostrar mensaje y habilitar la entrada manual
-        _mostrarMensajeGuardado('No se encontro información');
-        setState(() {
-          _mostrarCampos = true;
-          _camposEditables = true; // Hacer los campos editables
-          nombreController.clear();
-          apellidoController.clear();
-          telefonoController.clear();
-          pkpersonaApp = null;
-        });
+      } catch (e) {
+        if (kDebugMode) {
+          print('Error en la solicitud: $e');
+        }
+        _mostrarMensajeGuardado('Error en la solicitud');
       }
-    } catch (e) {
-      print('Error en la solicitud: $e');
-      _mostrarMensajeGuardado('Error en la solicitud. Inténtelo de nuevo.');
+    } else {
+      _mostrarMensajeGuardado('El DNI no puede estar vacío');
     }
   }
 
@@ -79,35 +91,121 @@ class _DniScreenState extends State<DniScreen> {
     final size = MediaQuery.of(context).size;
 
     return Scaffold(
-      appBar: _buildAppBar(size, texto),
+      appBar: AppBar(
+        automaticallyImplyLeading: false,
+        backgroundColor: const Color(0xFF40A5DD),
+        centerTitle: true,
+        toolbarHeight: 150.0,
+        title: Text(
+          'DATOS',
+          style: size.width >= 400
+              ? texto.headlineLarge!
+                  .copyWith(color: Colors.white, fontWeight: FontWeight.bold)
+              : texto.headlineSmall!
+                  .copyWith(color: Colors.white, fontWeight: FontWeight.bold),
+        ),
+        leading: Builder(
+          builder: (BuildContext context) {
+            return IconButton(
+              icon: Icon(Icons.menu, color: Colors.white),
+              onPressed: () {
+                Scaffold.of(context)
+                    .openDrawer(); // Open the drawer using a Builder context
+              },
+            );
+          },
+        ),
+        actions: [
+          IconButton(
+            onPressed: () {
+              _confirmarSalida();
+            },
+            icon: Icon(Icons.logout),
+            color: Colors.white,
+          ),
+        ],
+      ),
+      drawer: Drawer(
+        child: ListView(
+          padding: EdgeInsets.zero,
+          children: <Widget>[
+            DrawerHeader(
+              decoration: BoxDecoration(
+                color: Colors.lightBlue,
+              ),
+              child: Image.asset(
+                'assets/LOGO_MUNI_2024_BLANCO.jpg',
+                fit: BoxFit.contain,
+              ),
+            ),
+            SizedBox(height: 30),
+            ListTile(
+              title: Text('Control de Multas'),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => OjoScreen(
+                      dniDatos: dniDatos, // Pasar la lista dniDatos a OjoScreen
+                    ),
+                  ),
+                ).then((_) {
+                  Navigator.pop(
+                      context); // Cerrar el drawer después de seleccionar la opción
+                });
+              },
+            ),
+          ],
+        ),
+      ),
       body: _buildBody(),
-      floatingActionButton: _buildFloatingActionButton(),
-      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => ListadoApp(), // Navegar a ListadoApp
+            ),
+          );
+        },
+        backgroundColor: Color(0xFF40A5DD), // Color celeste
+        child: Icon(
+          Icons.add,
+          color: Colors.white, // Color blanco para el símbolo "+"
+        ),
+      ),
     );
   }
 
-  AppBar _buildAppBar(Size size, TextTheme texto) {
-    return AppBar(
-      automaticallyImplyLeading: false,
-      backgroundColor: const Color(0xFF40A5DD),
-      centerTitle: true,
-      toolbarHeight: 150.0,
-      title: Text(
-        'DATOS',
-        style: size.width >= 400
-            ? texto.headlineLarge!
-                .copyWith(color: Colors.white, fontWeight: FontWeight.bold)
-            : texto.headlineSmall!
-                .copyWith(color: Colors.white, fontWeight: FontWeight.bold),
-      ),
-      actions: [
-        IconButton(
-          onPressed: () => exit(0),
-          icon: Icon(Icons.logout),
-          color: Colors.white,
-        ),
-      ],
-    );
+  Future<void> _confirmarSalida() async {
+    bool salir = await showDialog(
+          context: context,
+          builder: (BuildContext context) {
+            return AlertDialog(
+              title: Text('Confirmar'),
+              content: Text('¿Deseas salir de la aplicación?'),
+              actions: <Widget>[
+                TextButton(
+                  onPressed: () {
+                    Navigator.of(context).pop(false);
+                  },
+                  child: Text('Cancelar'),
+                ),
+                TextButton(
+                  onPressed: () {
+                    exit(0);
+                  },
+                  child: Text('Salir'),
+                ),
+              ],
+            );
+          },
+        ) ??
+        false;
+
+    if (salir) {
+      exit(0);
+    }
   }
 
   Widget _buildBody() {
@@ -152,22 +250,6 @@ class _DniScreenState extends State<DniScreen> {
             ],
           ],
         ),
-      ),
-    );
-  }
-
-  FloatingActionButton _buildFloatingActionButton() {
-    return FloatingActionButton(
-      onPressed: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => ListadoScreen()),
-        );
-      },
-      backgroundColor: Colors.lightBlue,
-      child: Icon(
-        Icons.add,
-        color: Colors.white,
       ),
     );
   }
