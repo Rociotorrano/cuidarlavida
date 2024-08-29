@@ -146,7 +146,8 @@ class _DniScreenState extends State<DniScreen> {
                   context,
                   MaterialPageRoute(
                     builder: (context) => OjoScreen(
-                      dniDatos: dniDatos, // Pasar la lista dniDatos a OjoScreen
+                      dniDatos: dniDatos,
+                      pkpersona_app: '', // Pasar la lista dniDatos a OjoScreen
                     ),
                   ),
                 ).then((_) {
@@ -164,7 +165,7 @@ class _DniScreenState extends State<DniScreen> {
           Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (context) => ListadoApp(), // Navegar a ListadoApp
+              builder: (context) => ListadoScreen(),
             ),
           );
         },

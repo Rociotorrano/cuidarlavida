@@ -155,7 +155,7 @@ Future<List<dynamic>> traerDni(String dni) async {
         if (result is List && result.isNotEmpty) {
           return result;
         } else {
-          print('No se encontró un array válido o está vacío');
+          print('No se encontró un dni valido');
           return [];
         }
       } else {
@@ -175,7 +175,7 @@ Future<List<dynamic>> traerDni(String dni) async {
 //?FUNCION PARA TRAER CONTROLES QUE LE HICIERON A LA MOTO (OJO)
 
 Future<List<Map<String, dynamic>>> traerControles(String pkpersona_app) async {
-  var url = Uri.parse('http://11.11.15.20:5011/traerDni');
+  var url = Uri.parse('http://11.11.15.20:5011/traerControles');
 
   try {
     if (pkpersona_app.isNotEmpty) {
@@ -194,7 +194,7 @@ Future<List<Map<String, dynamic>>> traerControles(String pkpersona_app) async {
         if (result is List && result.isNotEmpty) {
           return List<Map<String, dynamic>>.from(result);
         } else {
-          print('No se encontró un array válido o está vacío');
+          print('No se encontró un control valido');
           return [];
         }
       } else {
@@ -235,7 +235,7 @@ Future<List<dynamic>> traerDominioMoto(String dominio) async {
         if (result is List && result.isNotEmpty) {
           return result;
         } else {
-          print('No se encontró un array válido o está vacío');
+          print('No se encontró un dominio valido');
           return [];
         }
       } else {
@@ -256,8 +256,8 @@ Future<List<dynamic>> traerDominioMoto(String dominio) async {
 
 Future<void> cargarFotoControlMoto(
     String pkcontrol_moto, File imagePath) async {
-  print('cargar chofer');
-  var url = Uri.parse('http://11.11.15.8:5011/cargarFotoControlMoto');
+  print('CARGANDO FOTOS');
+  var url = Uri.parse('http://11.11.15.20:5011/cargarFotoControlMoto');
 
   try {
     var request = http.MultipartRequest('POST', url)
@@ -286,7 +286,7 @@ Future<void> cargarFotoControlMoto(
 
 Future<void> cargarControlMoto(BuildContext context, String persona,
     String moto, String latitud, String longitud, int siguiente) async {
-  var url = Uri.parse('http://11.11.15.8:5011/cargarControlMoto');
+  var url = Uri.parse('http://11.11.15.20:5011/cargarControlMoto');
   print('''
     pkpersona_app: $persona
     pkmoto_app:$moto
@@ -355,7 +355,7 @@ Future<List<dynamic>> tipoControles(String fktipo_control) async {
         if (result is List && result.isNotEmpty) {
           return result;
         } else {
-          print('No se encontró un array válido o está vacío');
+          print('No se encontró un control valido');
           return [];
         }
       } else {

@@ -1,11 +1,36 @@
+import 'package:cuidar_la_vida/guardado.dart';
 import 'package:flutter/material.dart';
 
-void main() => runApp(OjoScreen(dniDatos: const []));
+void main() => runApp(OjoScreen(dniDatos: const [], pkpersona_app: ''));
 
-class OjoScreen extends StatelessWidget {
+class OjoScreen extends StatefulWidget {
   final List<dynamic> dniDatos;
+  final String pkpersona_app;
 
-  const OjoScreen({Key? key, required this.dniDatos}) : super(key: key);
+  const OjoScreen(
+      {Key? key, required this.dniDatos, required this.pkpersona_app})
+      : super(key: key);
+
+  @override
+  _OjoScreenState createState() => _OjoScreenState();
+}
+
+class _OjoScreenState extends State<OjoScreen> {
+  List<Map<String, dynamic>> controles = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _controles();
+  }
+
+  Future<void> _controles() async {
+    List<Map<String, dynamic>> fetchedControles =
+        await traerControles(widget.pkpersona_app);
+    setState(() {
+      controles = fetchedControles;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -20,15 +45,21 @@ class OjoScreen extends StatelessWidget {
           color: Colors.white,
         ),
       ),
-      body: dniDatos.isEmpty
-          ? Center(child: Text('No posee multas.'))
+      body: controles.isEmpty
+          ? Center(child: Text('No posee multas'))
           : ListView.builder(
-              itemCount: dniDatos.length,
+              itemCount: controles.length,
               itemBuilder: (context, index) {
                 return ListTile(
-                  title: Text('Multa: ${dniDatos[index]['control']}'),
-                  subtitle: Text('Fecha: ${dniDatos[index]['fecha']}'),
-                  // Puedes agregar más detalles según lo necesites
+                  title: Text('Multa: ${controles[index]['control']}'),
+                  subtitle: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Fecha: ${controles[index]['fecha']}'),
+                      Text(
+                          'Persona: ${controles[index]['pkpersona_app']}'), // Mostrar pkpersona_app u otros datos
+                    ],
+                  ),
                 );
               },
             ),

@@ -1,11 +1,11 @@
 import 'dart:io';
 
+import 'package:cuidar_la_vida/verfotolistado.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 
 import 'guardado.dart';
-import 'verfotolistado.dart';
 
 void main() {
   runApp(
@@ -68,7 +68,7 @@ class _ListadoScreenState extends State<ListadoScreen> {
   String latitud = '';
   String longitud = '';
   File? image;
-  List<dynamic> infraccionesDatos = [];
+  List<File> infraccionesDatos = [];
   final TextEditingController dominioController = TextEditingController();
   final TextEditingController marcaController = TextEditingController();
   final TextEditingController modeloController = TextEditingController();
@@ -105,11 +105,21 @@ class _ListadoScreenState extends State<ListadoScreen> {
           marcaController.clear();
           modeloController.clear();
           cilindradaController.clear();
+          _mostrarMensajeGuardado('No se encontró información');
         });
       }
     } catch (e) {
       print('Error en la solicitud: $e');
     }
+  }
+
+  Future<void> _mostrarMensajeGuardado(String mensaje) async {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(mensaje),
+        duration: const Duration(seconds: 2),
+      ),
+    );
   }
 
   void _seleccionInfracciones() {
@@ -126,19 +136,17 @@ class _ListadoScreenState extends State<ListadoScreen> {
     if (image != null) {
       File file = File(image.path);
       setState(() {
-        if (infraccionesDatos[index]['fotos'] == null) {
-          infraccionesDatos[index]['fotos'] = <File>[];
-        }
-        infraccionesDatos[index]['fotos'].add(file);
+        infraccionesDatos.add(file);
       });
     }
   }
 
   Future<void> _guardarDatos() async {
+    print('INTENTANDO GUARDAR LOS DATOS');
+    print('INFRACCIONESDATOS: $infraccionesDatos');
     if (infraccionesDatos.isNotEmpty) {
       // Aquí guardas la información y las fotos
       for (var data in infraccionesDatos) {
-        await cargarFotoControlMoto(pkcontrol_moto, data['fotos']);
         await cargarControlMoto(
           context,
           pkpersona_app.trim(),
@@ -148,6 +156,7 @@ class _ListadoScreenState extends State<ListadoScreen> {
           1,
         );
         await tipoControles(fktipo_control);
+        await cargarFotoControlMoto(pkcontrol_moto, data);
       }
     } else {}
   }
@@ -160,19 +169,6 @@ class _ListadoScreenState extends State<ListadoScreen> {
     return Scaffold(
       appBar: _buildAppBar(texto, size),
       body: _buildBody(),
-      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => VerFotoListado(
-              pkcontrol_moto: pkcontrol_moto, // Pass the required parameters
-              fotos: infraccionesDatos[]['fotos'] ?? [],
-            ),
-          ),
-        ),
-        child: Icon(Icons.photo_library),
-      ),
     );
   }
 
@@ -214,32 +210,28 @@ class _ListadoScreenState extends State<ListadoScreen> {
     );
   }
 
-Widget _buildInfraccionesList() {
-  return Container(
-    height: MediaQuery.of(context).size.height * 0.4,
-    child: ListView.builder(
-      itemCount: items.length,
-      itemBuilder: (context, index) {
-        return ListTile(
-          title: Text(items[index].name),
-          trailing: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              _buildRadioButton(items[index], 'Sí', false, index),
-              _buildRadioButton(items[index], 'No', true, index),
-              IconButton(
-                icon: Icon(Icons.camera_alt, color: Colors.blue),
-                onPressed: () {
-                  _sacarFoto(index);
-                },
-              ),
-            ],
-          ),
-        );
-      },
-    ),
-  );
-}
+  Widget _buildInfraccionesList() {
+    return Container(
+      height: MediaQuery.of(context).size.height * 0.4,
+      child: ListView.builder(
+        itemCount: items.length,
+        itemBuilder: (context, index) {
+          return ListTile(
+            title: Text(items[index].name),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                _buildRadioButton(items[index], 'Sí', false, index),
+                _buildRadioButton(items[index], 'No', true, index),
+                SizedBox(width: 8),
+                _buildCircleIndicator(items[index]),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
 
   Widget _buildRadioButton(Item item, String label, bool value, [int? index]) {
     return Row(
@@ -260,22 +252,22 @@ Widget _buildInfraccionesList() {
     );
   }
 
-  Widget _buildInfraccionesCount(Item item) {
+  Widget _buildCircleIndicator(Item item) {
     return Container(
       padding: EdgeInsets.all(8),
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: Colors.white,
         border: Border.all(
-          color: Color(0xFF40A5DD),
+          color: Color(0xFF40A5DD), // Light blue border color
           width: 2,
         ),
       ),
       child: Center(
         child: Text(
-          '${item.infracciones}',
+          '${item.infracciones}', // Display 0 or 1
           style: TextStyle(
-            color: Color(0xFF40A5DD),
+            color: Color(0xFF40A5DD), // Text color to match the border
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -298,7 +290,7 @@ Widget _buildInfraccionesList() {
                   color: Colors.lightBlue),
             ),
             SizedBox(height: 16),
-            _buildDominioField(),
+            _buildDominio(),
             SizedBox(height: 16),
             _buildTextField('MARCA:', marcaController),
             SizedBox(height: 16),
@@ -312,7 +304,7 @@ Widget _buildInfraccionesList() {
     );
   }
 
-  Widget _buildDominioField() {
+  Widget _buildDominio() {
     return Row(
       children: <Widget>[
         Expanded(
@@ -368,9 +360,25 @@ Widget _buildInfraccionesList() {
           IconButton(
             icon: Icon(Icons.camera_alt, color: Colors.blue),
             onPressed: () {
-              // El index aquí debe ser el correcto para agregar fotos a la lista correcta
-              _sacarFoto(0); // Ajusta el índice según sea necesario
+              _sacarFoto(0);
             },
+          ),
+          IconButton(
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => VerFotoListado(
+                  pkcontrol_moto: pkcontrol_moto,
+                  // TODO: modificar para enviar la lista de archivos
+                  foto: infraccionesDatos,
+                ),
+              ),
+            ),
+            icon: Icon(
+              Icons.photo,
+              color: Colors
+                  .blue, // Asegúrate de que el color sea el mismo que el de la cámara
+            ),
           ),
           Spacer(),
           ElevatedButton(
@@ -384,8 +392,8 @@ Widget _buildInfraccionesList() {
               ),
               minimumSize: MaterialStateProperty.all(const Size(150, 40)),
             ),
-            onPressed: () async {
-              await _guardarDatos();
+            onPressed: () {
+              _guardarDatos();
             },
             child: const Text(
               'GUARDAR',

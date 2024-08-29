@@ -5,16 +5,16 @@ import 'package:flutter/material.dart';
 
 void main() => runApp(VerFotoListado(
       pkcontrol_moto: '',
-      fotos: [],
+      foto: [],
     ));
 
 class VerFotoListado extends StatefulWidget {
   final String pkcontrol_moto;
-  final List<File> fotos;
+  final List<File> foto;
 
   VerFotoListado({
-    required this.fotos,
     required this.pkcontrol_moto,
+    required this.foto,
   });
 
   @override
@@ -34,11 +34,12 @@ class _VerFotoListadoState extends State<VerFotoListado> {
           IconButton(
             icon: Icon(Icons.cloud_upload_rounded, color: Colors.lightBlue),
             onPressed: () async {
+              print('guardando fotos');
               setState(() {
                 _isCargando =
                     true; // Indicamos que comenzamos a cargar las fotos
               });
-              for (var foto in widget.fotos) {
+              for (var foto in widget.foto) {
                 await cargarFotoControlMoto(widget.pkcontrol_moto, foto);
               }
               setState(() {
@@ -57,7 +58,7 @@ class _VerFotoListadoState extends State<VerFotoListado> {
       body: Container(
         color: Colors.white,
         child: ListView.builder(
-          itemCount: widget.fotos.length,
+          itemCount: widget.foto.length,
           itemBuilder: (context, index) {
             return ListTile(
               leading: GestureDetector(
@@ -72,19 +73,19 @@ class _VerFotoListadoState extends State<VerFotoListado> {
                           onTap: () {
                             Navigator.of(context).pop();
                           },
-                          child: Image.file(widget.fotos[index]),
+                          child: Image.file(widget.foto[index]),
                         ),
                       );
                     },
                   );
                 },
-                child: Image.file(widget.fotos[index]),
+                child: Image.file(widget.foto[index]),
               ),
               trailing: IconButton(
                 icon: Icon(Icons.delete, color: Colors.red),
                 onPressed: () {
                   setState(() {
-                    widget.fotos.removeAt(index);
+                    widget.foto.removeAt(index);
                   });
                 },
               ),
