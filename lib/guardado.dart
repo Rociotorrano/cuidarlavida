@@ -285,15 +285,10 @@ Future<void> cargarFotoControlMoto(
 }
 //?FUNCION PARA GUARDAR DATOS DE LA MULTA
 
-Future<void> cargarControlMoto(BuildContext context, String persona,
-    String moto, String latitud, String longitud, int siguiente) async {
+Future<void> cargarControlMoto(BuildContext context, String pkpersona_app, String apellido, String nombre, int telefono,
+    String pkmoto_app, String dominio, String marca, String modelo, int cilindrada, String latitud, String longitud, int siguiente) async {
   var url = Uri.parse('https://backend.sim.lacosta.gob.ar/transporte/cargarControlMoto');
-  print('''
-    pkpersona_app: $persona
-    pkmoto_app:$moto
-    latitud:$latitud
-    longitud:$longitud
-''');
+
 
   try {
     var response = await http.post(
@@ -303,8 +298,15 @@ Future<void> cargarControlMoto(BuildContext context, String persona,
         'Authorization': 'Bearer ${globals.miTokenGlobal}',
       },
       body: jsonEncode({
-        "pkpersona_app": persona,
-        "pkmoto_app": moto,
+        "pkpersona_app": pkpersona_app,
+        "apellido": apellido,
+        "nombre": nombre,
+        "telefono": telefono,
+        "pkmoto_app": pkmoto_app,
+        "dominio": dominio,
+        "marca": marca,
+        "modelo": modelo,
+        "cilindrada":cilindrada,
         "latitud": latitud,
         "longitud": longitud
       }),

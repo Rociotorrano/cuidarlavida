@@ -7,21 +7,26 @@ import 'package:provider/provider.dart';
 
 import 'guardado.dart';
 
+
+
 void main() {
   runApp(
     ChangeNotifierProvider(
-      create: (_) => ListadoData(),
-      child: ListadoApp(),
+      create: (_) => ListadoApp(dniDatos: const [],),
+    
     ),
   );
 }
 
 class ListadoApp extends StatelessWidget {
+ final List<dynamic> dniDatos;
+  ListadoApp({required this.dniDatos});
+  
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      home: ListadoScreen(),
+      home: ListadoScreen(dniDatos: dniDatos,),
     );
   }
 }
@@ -56,11 +61,14 @@ class ListadoData extends ChangeNotifier {
 }
 
 class ListadoScreen extends StatefulWidget {
+   final List<dynamic> dniDatos;
+   ListadoScreen({required this.dniDatos});
   @override
   _ListadoScreenState createState() => _ListadoScreenState();
 }
 
 class _ListadoScreenState extends State<ListadoScreen> {
+
   String pkcontrol_moto = '';
   String fktipo_control = '';
   String pkpersona_app = '';
@@ -73,8 +81,6 @@ class _ListadoScreenState extends State<ListadoScreen> {
   final TextEditingController marcaController = TextEditingController();
   final TextEditingController modeloController = TextEditingController();
   final TextEditingController cilindradaController = TextEditingController();
-  bool _mostrarCampos = false;
-  bool _camposEditables = true;
 
   final List<Item> items = [
     Item(name: 'Casco'),
@@ -95,13 +101,11 @@ class _ListadoScreenState extends State<ListadoScreen> {
           marcaController.text = resultado[0]["marca"] ?? "";
           modeloController.text = resultado[0]["modelo"] ?? "";
           cilindradaController.text = resultado[0]["cilindrada"] ?? "";
-          _mostrarCampos = true;
-          _camposEditables = false; // Hacer los campos no editables
+// Hacer los campos no editables
         });
       } else {
         setState(() {
-          _mostrarCampos = true;
-          _camposEditables = true; // Hacer los campos editables
+// Hacer los campos editables
           marcaController.clear();
           modeloController.clear();
           cilindradaController.clear();
@@ -141,25 +145,83 @@ class _ListadoScreenState extends State<ListadoScreen> {
     }
   }
 
-  Future<void> _guardarDatos() async {
-    print('INTENTANDO GUARDAR LOS DATOS');
-    print('INFRACCIONESDATOS: $infraccionesDatos');
-    if (infraccionesDatos.isNotEmpty) {
-      // Aquí guardas la información y las fotos
-      for (var data in infraccionesDatos) {
+Future<void> _guardarDatos() async {
+   if (infraccionesDatos.isEmpty) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Acción Requerida'),
+          content: const Text('Por favor, primero tomar una foto antes de guardar.'),
+          actions: <Widget>[
+            TextButton(
+              child: const Text('OK'),
+              onPressed: () {
+                Navigator.of(context).pop();  // Cierra el diálogo
+              },
+            ),
+          ],
+        );
+      },
+    );
+    return;  // Termina la función si no hay fotos
+  }
+  print('INTENTANDO GUARDAR LOS DATOS');
+  print('INFRACCIONESDATOS: $infraccionesDatos');
+  
+  // Obtener los valores de los controladores y otros datos necesarios
+  String dominio = dominioController.text;
+  String marca = marcaController.text;
+  String modelo = modeloController.text;
+  int cilindrada = int.tryParse(cilindradaController.text) ?? 0;
+  String latitud = this.latitud;  // O ajusta si debes obtenerlo de otro lugar
+  String longitud = this.longitud; // O ajusta si debes obtenerlo de otro lugar
+  
+
+
+  // Asegúrate de tener valores para las demás variables
+  String pkpersona_app = this.pkpersona_app;  // Ajusta si necesitas obtenerlo de otro lugar
+  String pkmoto_app = this.pkmoto_app;  // Ajusta si necesitas obtenerlo de otro lugar
+  String pkcontrol_moto = this.pkcontrol_moto;  // Ajusta si necesitas obtenerlo de otro lugar
+  String fktipo_control = this.fktipo_control;  // Ajusta si necesitas obtenerlo de otro lugar
+  String apellido = '';  // Asigna el valor correcto
+  String nombre = '';  // Asigna el valor correcto
+int telefono = int.tryParse(telefono as String) ?? 0; // Asigna el valor correcto
+  
+  if (infraccionesDatos.isNotEmpty) {
+    // Guardar la información y las fotos
+    for (var data in infraccionesDatos) {
+      try {
         await cargarControlMoto(
           context,
-          pkpersona_app.trim(),
-          pkmoto_app.trim(),
-          latitud.toString(),
-          longitud.toString(),
-          1,
+          pkpersona_app,
+          apellido,
+          nombre,
+          telefono,
+          pkmoto_app,
+          dominio,
+          marca,
+          modelo,
+          cilindrada,
+          latitud,
+          longitud,
+          1  // Ajusta si necesitas otro valor
         );
+        
         await tipoControles(fktipo_control);
+        
         await cargarFotoControlMoto(pkcontrol_moto, data);
+        
+      } catch (e) {
+        print('Error al guardar los datos: $e');
+        _mostrarMensajeGuardado('Error al guardar los datos');
       }
-    } else {}
+    }
+  } else {
+    _mostrarMensajeGuardado('No se han agregado fotos de infracciones.');
   }
+}
+
 
   @override
   Widget build(BuildContext context) {

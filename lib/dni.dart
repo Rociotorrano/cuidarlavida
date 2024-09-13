@@ -33,7 +33,7 @@ class _DniScreenState extends State<DniScreen> {
   bool _mostrarCampos = false;
   bool _camposEditables = true;
   String? pkpersonaApp;
-  List<dynamic> dniDatos = [];
+List<dynamic> dniDatos = [];  // Cambia el tipo de la lista a DniDatos
 
   Future<void> _consultaDni() async {
     if (dniController.text.trim().isNotEmpty) {
@@ -46,16 +46,30 @@ class _DniScreenState extends State<DniScreen> {
 
         setState(() {
           if (resultado.isNotEmpty) {
-            dniDatos = resultado;
+            dniDatos = [
+              nombre: resultado[0]["nombre"] ?? "",
+              apellido: resultado[0]["apellido"] ?? "",
+              telefono: resultado[0]["telefono"] ?? "",
+              
+            ];
 
-            nombreController.text = resultado[0]["nombre"] ?? "";
-            apellidoController.text = resultado[0]["apellido"] ?? "";
-            telefonoController.text = resultado[0]["telefono"] ?? "";
+            nombreController.text = dniDatos[0].nombre;
+            apellidoController.text = dniDatos[0].apellido;
+            telefonoController.text = dniDatos[0].telefono;
             pkpersonaApp = resultado[0]["pkpersona_app"].toString();
 
+            // Si algún campo es null o vacío, permitir la edición
+            if (resultado[0]["nombre"] == null || 
+                resultado[0]["apellido"] == null || 
+                resultado[0]["telefono"] == null) {
+              _camposEditables = true;  // Hacer campos editables si hay datos faltantes
+            } else {
+              _camposEditables = false;  // Si todos los datos están completos, no permitir edición
+            }
+
             _mostrarCampos = true;
-            _camposEditables = false;
           } else {
+            // No se encontró información, habilitar los campos para que se ingresen manualmente
             _mostrarCampos = true;
             _camposEditables = true;
             nombreController.clear();
@@ -75,6 +89,7 @@ class _DniScreenState extends State<DniScreen> {
       _mostrarMensajeGuardado('El DNI no puede estar vacío');
     }
   }
+
 
   Future<void> _mostrarMensajeGuardado(String mensaje) async {
     ScaffoldMessenger.of(context).showSnackBar(
@@ -159,22 +174,24 @@ class _DniScreenState extends State<DniScreen> {
           ],
         ),
       ),
-      body: _buildBody(),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (context) => ListadoScreen(),
-            ),
-          );
-        },
-        backgroundColor: Color(0xFF40A5DD), // Color celeste
-        child: Icon(
-          Icons.add,
-          color: Colors.white, // Color blanco para el símbolo "+"
+       body: _buildBody(),
+    floatingActionButton: FloatingActionButton(
+  onPressed: () {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => ListadoScreen(
+          dniDatos: dniDatos, // Pasar los datos a ListadoScreen
         ),
       ),
+    );
+  },
+  backgroundColor: Color(0xFF40A5DD), // Color celeste
+  child: Icon(
+    Icons.add,
+    color: Colors.white, // Color blanco para el símbolo "+"
+  ),
+),
     );
   }
 
