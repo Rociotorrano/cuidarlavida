@@ -135,7 +135,7 @@ Future<List<Login>?> login(
 //?TRAER DNI
 
 Future<List<dynamic>> traerDni(String dni) async {
-  var url = Uri.parse('http://11.11.15.20:5011/traerDni');
+  var url = Uri.parse('https://backend.sim.lacosta.gob.ar/transporte/traerDni');
 
   try {
     if (dni.isNotEmpty) {
