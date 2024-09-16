@@ -33,8 +33,7 @@ class _DniScreenState extends State<DniScreen> {
   bool _mostrarCampos = false;
   bool _camposEditables = true;
   String? pkpersonaApp;
-List<dynamic> dniDatos = [];  // Cambia el tipo de la lista a DniDatos
-
+  List<DniDatos> dniDatos = []; // Cambia el tipo de la lista a DniDatos
   Future<void> _consultaDni() async {
     if (dniController.text.trim().isNotEmpty) {
       try {
@@ -45,12 +44,13 @@ List<dynamic> dniDatos = [];  // Cambia el tipo de la lista a DniDatos
         }
 
         setState(() {
-          if (resultado.isNotEmpty) {
+          if (resultado.isNotEmpty && resultado[0] != null) {
             dniDatos = [
-              nombre: resultado[0]["nombre"] ?? "",
-              apellido: resultado[0]["apellido"] ?? "",
-              telefono: resultado[0]["telefono"] ?? "",
-              
+              DniDatos(
+                nombre: resultado[0]["nombre"] ?? "",
+                apellido: resultado[0]["apellido"] ?? "",
+                telefono: resultado[0]["telefono"] ?? "",
+              ),
             ];
 
             nombreController.text = dniDatos[0].nombre;
@@ -58,14 +58,12 @@ List<dynamic> dniDatos = [];  // Cambia el tipo de la lista a DniDatos
             telefonoController.text = dniDatos[0].telefono;
             pkpersonaApp = resultado[0]["pkpersona_app"].toString();
 
-            // Si algún campo es null o vacío, permitir la edición
-            if (resultado[0]["nombre"] == null || 
-                resultado[0]["apellido"] == null || 
-                resultado[0]["telefono"] == null) {
-              _camposEditables = true;  // Hacer campos editables si hay datos faltantes
-            } else {
-              _camposEditables = false;  // Si todos los datos están completos, no permitir edición
-            }
+            // Hacer campos editables si algún dato está vacío o nulo
+            _camposEditables = ![
+              resultado[0]["nombre"],
+              resultado[0]["apellido"],
+              resultado[0]["telefono"],
+            ].every((element) => element != null && element.isNotEmpty);
 
             _mostrarCampos = true;
           } else {
@@ -89,7 +87,6 @@ List<dynamic> dniDatos = [];  // Cambia el tipo de la lista a DniDatos
       _mostrarMensajeGuardado('El DNI no puede estar vacío');
     }
   }
-
 
   Future<void> _mostrarMensajeGuardado(String mensaje) async {
     ScaffoldMessenger.of(context).showSnackBar(
@@ -174,24 +171,24 @@ List<dynamic> dniDatos = [];  // Cambia el tipo de la lista a DniDatos
           ],
         ),
       ),
-       body: _buildBody(),
-    floatingActionButton: FloatingActionButton(
-  onPressed: () {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => ListadoScreen(
-          dniDatos: dniDatos, // Pasar los datos a ListadoScreen
+      body: _buildBody(),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => ListadoScreen(
+                dniDatos: dniDatos,
+              ),
+            ),
+          );
+        },
+        backgroundColor: Color(0xFF40A5DD), // Color celeste
+        child: Icon(
+          Icons.add,
+          color: Colors.white, // Color blanco para el símbolo "+"
         ),
       ),
-    );
-  },
-  backgroundColor: Color(0xFF40A5DD), // Color celeste
-  child: Icon(
-    Icons.add,
-    color: Colors.white, // Color blanco para el símbolo "+"
-  ),
-),
     );
   }
 
@@ -266,6 +263,7 @@ List<dynamic> dniDatos = [];  // Cambia el tipo de la lista a DniDatos
               _buildTextField('TELEFONO', telefonoController,
                   telefono: true, readOnly: !_camposEditables),
             ],
+            SizedBox(height: 20), // Agregamos un espacio para el botón flotante
           ],
         ),
       ),
@@ -305,6 +303,26 @@ List<dynamic> dniDatos = [];  // Cambia el tipo de la lista a DniDatos
           borderSide: BorderSide(color: Colors.lightBlue),
         ),
       ),
+    );
+  }
+}
+
+class DniDatos {
+  final String nombre;
+  final String apellido;
+  final String telefono;
+
+  DniDatos({
+    required this.nombre,
+    required this.apellido,
+    required this.telefono,
+  });
+
+  factory DniDatos.fromJson(Map<String, dynamic> json) {
+    return DniDatos(
+      nombre: json['nombre'] ?? '',
+      apellido: json['apellido'] ?? '',
+      telefono: json['telefono'] ?? '',
     );
   }
 }

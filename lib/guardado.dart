@@ -176,7 +176,8 @@ Future<List<dynamic>> traerDni(String dni) async {
 //?FUNCION PARA TRAER CONTROLES QUE LE HICIERON A LA MOTO (OJO)
 
 Future<List<Map<String, dynamic>>> traerControles(String pkpersona_app) async {
-  var url = Uri.parse('https://backend.sim.lacosta.gob.ar/transporte/traerControles');
+  var url =
+      Uri.parse('https://backend.sim.lacosta.gob.ar/transporte/traerControles');
 
   try {
     if (pkpersona_app.isNotEmpty) {
@@ -215,7 +216,8 @@ Future<List<Map<String, dynamic>>> traerControles(String pkpersona_app) async {
 //?TRAER LOS LOS DOMINIOS DE LAS MOTOS
 
 Future<List<dynamic>> traerDominioMoto(String dominio) async {
-  var url = Uri.parse('https://backend.sim.lacosta.gob.ar/transporte/traerDominioMoto');
+  var url = Uri.parse(
+      'https://backend.sim.lacosta.gob.ar/transporte/traerDominioMoto');
 
   try {
     if (dominio.isNotEmpty) {
@@ -258,7 +260,8 @@ Future<List<dynamic>> traerDominioMoto(String dominio) async {
 Future<void> cargarFotoControlMoto(
     String pkcontrol_moto, File imagePath) async {
   print('CARGANDO FOTOS');
-  var url = Uri.parse('https://backend.sim.lacosta.gob.ar/transporte/cargarFotoControlMoto');
+  var url = Uri.parse(
+      'https://backend.sim.lacosta.gob.ar/transporte/cargarFotoControlMoto');
 
   try {
     var request = http.MultipartRequest('POST', url)
@@ -273,7 +276,7 @@ Future<void> cargarFotoControlMoto(
     var response = await request.send();
 
     if (response.statusCode == 200) {
-      print('Datos guardados exitosamente.');
+      print('Datos DE FOTO guardados exitosamente.');
     } else {
       print('La respuesta es incorrecta.');
       throw Exception('Error al guardar la imagen');
@@ -285,10 +288,22 @@ Future<void> cargarFotoControlMoto(
 }
 //?FUNCION PARA GUARDAR DATOS DE LA MULTA
 
-Future<void> cargarControlMoto(BuildContext context, String pkpersona_app, String apellido, String nombre, int telefono,
-    String pkmoto_app, String dominio, String marca, String modelo, int cilindrada, String latitud, String longitud, int siguiente) async {
-  var url = Uri.parse('https://backend.sim.lacosta.gob.ar/transporte/cargarControlMoto');
-
+Future<void> cargarControlMoto(
+    BuildContext context,
+    String pkpersona_app,
+    String apellido,
+    String nombre,
+    int telefono,
+    String pkmoto_app,
+    String dominio,
+    String marca,
+    String modelo,
+    int cilindrada,
+    String latitud,
+    String longitud,
+    int siguiente) async {
+  var url = Uri.parse(
+      'https://backend.sim.lacosta.gob.ar/transporte/cargarControlMoto');
 
   try {
     var response = await http.post(
@@ -306,14 +321,14 @@ Future<void> cargarControlMoto(BuildContext context, String pkpersona_app, Strin
         "dominio": dominio,
         "marca": marca,
         "modelo": modelo,
-        "cilindrada":cilindrada,
+        "cilindrada": cilindrada,
         "latitud": latitud,
         "longitud": longitud
       }),
     );
 
     if (response.statusCode == 200) {
-      print('Datos guardados exitosamente.');
+      print('Datos CARGAR CONTROL MOTO guardados exitosamente.');
 
       if (siguiente == 1)
         Navigator.pushReplacement(
@@ -337,7 +352,8 @@ Future<void> cargarControlMoto(BuildContext context, String pkpersona_app, Strin
 //?GUARDA EL TIPO DE CONTROL QUE LE HICIERON A LA MOTO
 
 Future<List<dynamic>> tipoControles(String fktipo_control) async {
-  var url = Uri.parse('https://backend.sim.lacosta.gob.ar/transporte/tipoControles');
+  var url =
+      Uri.parse('https://backend.sim.lacosta.gob.ar/transporte/tipoControles');
 
   try {
     if (fktipo_control.isNotEmpty) {

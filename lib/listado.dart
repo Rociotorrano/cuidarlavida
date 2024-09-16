@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:cuidar_la_vida/dni.dart';
 import 'package:cuidar_la_vida/verfotolistado.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
@@ -7,28 +8,21 @@ import 'package:provider/provider.dart';
 
 import 'guardado.dart';
 
-
-
 void main() {
   runApp(
     ChangeNotifierProvider(
-      create: (_) => ListadoApp(dniDatos: const [],),
-    
+      create: (_) => ListadoData(),
     ),
   );
 }
 
-class ListadoApp extends StatelessWidget {
- final List<dynamic> dniDatos;
-  ListadoApp({required this.dniDatos});
-  
+class ListadoScreen extends StatefulWidget {
+  final List<DniDatos> dniDatos;
+
+  const ListadoScreen({required this.dniDatos});
+
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      home: ListadoScreen(dniDatos: dniDatos,),
-    );
-  }
+  _ListadoScreenState createState() => _ListadoScreenState();
 }
 
 class ListadoData extends ChangeNotifier {
@@ -60,15 +54,7 @@ class ListadoData extends ChangeNotifier {
   }
 }
 
-class ListadoScreen extends StatefulWidget {
-   final List<dynamic> dniDatos;
-   ListadoScreen({required this.dniDatos});
-  @override
-  _ListadoScreenState createState() => _ListadoScreenState();
-}
-
 class _ListadoScreenState extends State<ListadoScreen> {
-
   String pkcontrol_moto = '';
   String fktipo_control = '';
   String pkpersona_app = '';
@@ -145,54 +131,46 @@ class _ListadoScreenState extends State<ListadoScreen> {
     }
   }
 
-Future<void> _guardarDatos() async {
-   if (infraccionesDatos.isEmpty) {
-    showDialog(
-      context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: const Text('Acción Requerida'),
-          content: const Text('Por favor, primero tomar una foto antes de guardar.'),
-          actions: <Widget>[
-            TextButton(
-              child: const Text('OK'),
-              onPressed: () {
-                Navigator.of(context).pop();  // Cierra el diálogo
-              },
-            ),
-          ],
-        );
-      },
+  void _mostrarMensaje(String mensaje) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(mensaje),
+        duration: const Duration(seconds: 2),
+      ),
     );
-    return;  // Termina la función si no hay fotos
   }
-  print('INTENTANDO GUARDAR LOS DATOS');
-  print('INFRACCIONESDATOS: $infraccionesDatos');
-  
-  // Obtener los valores de los controladores y otros datos necesarios
-  String dominio = dominioController.text;
-  String marca = marcaController.text;
-  String modelo = modeloController.text;
-  int cilindrada = int.tryParse(cilindradaController.text) ?? 0;
-  String latitud = this.latitud;  // O ajusta si debes obtenerlo de otro lugar
-  String longitud = this.longitud; // O ajusta si debes obtenerlo de otro lugar
-  
 
+  Future<void> _guardarDatos() async {
+    if (infraccionesDatos.isEmpty) {
+      _mostrarMensaje("Por favor, primero tome una foto antes de guardar");
+      return;
+    }
 
-  // Asegúrate de tener valores para las demás variables
-  String pkpersona_app = this.pkpersona_app;  // Ajusta si necesitas obtenerlo de otro lugar
-  String pkmoto_app = this.pkmoto_app;  // Ajusta si necesitas obtenerlo de otro lugar
-  String pkcontrol_moto = this.pkcontrol_moto;  // Ajusta si necesitas obtenerlo de otro lugar
-  String fktipo_control = this.fktipo_control;  // Ajusta si necesitas obtenerlo de otro lugar
-  String apellido = '';  // Asigna el valor correcto
-  String nombre = '';  // Asigna el valor correcto
-int telefono = int.tryParse(telefono as String) ?? 0; // Asigna el valor correcto
-  
-  if (infraccionesDatos.isNotEmpty) {
-    // Guardar la información y las fotos
-    for (var data in infraccionesDatos) {
-      try {
-        await cargarControlMoto(
+    print('INTENTANDO GUARDAR LOS DATOS');
+    print('INFRACCIONESDATOS: $infraccionesDatos');
+    // Obtener los valores de los controladores y otros datos necesarios
+    String dominio = dominioController.text;
+    String marca = marcaController.text;
+    String modelo = modeloController.text;
+    int cilindrada = int.tryParse(cilindradaController.text) ?? 0;
+    String latitud = this.latitud;
+    String longitud = this.longitud;
+
+    // Asegúrate de tener valores para las demás variables
+    String pkpersona_app = this.pkpersona_app;
+    String pkmoto_app = this.pkmoto_app;
+    String pkcontrol_moto = this.pkcontrol_moto;
+    String fktipo_control = this.fktipo_control;
+    String apellido =
+        widget.dniDatos.isNotEmpty ? widget.dniDatos[0].apellido ?? '' : '';
+    String nombre =
+        widget.dniDatos.isNotEmpty ? widget.dniDatos[0].nombre ?? '' : '';
+    int telefono = widget.dniDatos.isNotEmpty
+        ? int.tryParse(widget.dniDatos[0].telefono ?? '') ?? 0
+        : 0;
+
+    try {
+      await cargarControlMoto(
           context,
           pkpersona_app,
           apellido,
@@ -205,36 +183,40 @@ int telefono = int.tryParse(telefono as String) ?? 0; // Asigna el valor correct
           cilindrada,
           latitud,
           longitud,
-          1  // Ajusta si necesitas otro valor
-        );
-        
-        await tipoControles(fktipo_control);
-        
-        await cargarFotoControlMoto(pkcontrol_moto, data);
-        
-      } catch (e) {
-        print('Error al guardar los datos: $e');
-        _mostrarMensajeGuardado('Error al guardar los datos');
-      }
-    }
-  } else {
-    _mostrarMensajeGuardado('No se han agregado fotos de infracciones.');
-  }
-}
+          1);
 
+      await tipoControles(fktipo_control);
+
+      for (var data in infraccionesDatos) {
+        await cargarFotoControlMoto(pkcontrol_moto, data);
+      }
+
+      _mostrarMensaje("Guardado exitoso");
+
+      // Redireccionar a la pantalla de DNI después de mostrar el mensaje
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+            builder: (context) =>
+                DniScreen()), // Asegúrate de importar DniScreen
+      );
+    } catch (e) {
+      print('Error al guardar los datos: $e');
+      _mostrarMensaje("Error al guardar los datos");
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    final texto = Theme.of(context).textTheme;
-    final size = MediaQuery.of(context).size;
-
     return Scaffold(
-      appBar: _buildAppBar(texto, size),
+      appBar: _buildAppBar(),
       body: _buildBody(),
     );
   }
 
-  AppBar _buildAppBar(TextTheme texto, Size size) {
+  AppBar _buildAppBar() {
+    final TextTheme texto = Theme.of(context).textTheme;
+    final Size size = MediaQuery.of(context).size;
     return AppBar(
       automaticallyImplyLeading: false,
       backgroundColor: const Color(0xFF40A5DD),
