@@ -132,11 +132,10 @@ Future<List<Login>?> login(
   }
 }
 
-//?TRAER LOS DNI
+//?TRAER DNI
 
 Future<List<dynamic>> traerDni(String dni) async {
-  //http://11.11.15.20:5011/
-  var url = Uri.parse('https://backend.sim.lacosta.gob.ar/transporte/traerDni');
+  var url = Uri.parse('http://11.11.15.20:5011/traerDni');
 
   try {
     if (dni.isNotEmpty) {
@@ -148,7 +147,6 @@ Future<List<dynamic>> traerDni(String dni) async {
         },
         body: jsonEncode({"dni": dni}),
       );
-      print('DNI: ${response.body}');
 
       if (response.statusCode == 200) {
         final dynamic result = jsonDecode(response.body);
@@ -156,7 +154,7 @@ Future<List<dynamic>> traerDni(String dni) async {
         if (result is List && result.isNotEmpty) {
           return result;
         } else {
-          print('No se encontró un dni valido');
+          print('No se encontró un dni válido');
           return [];
         }
       } else {

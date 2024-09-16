@@ -30,61 +30,64 @@ class _DniScreenState extends State<DniScreen> {
   final TextEditingController nombreController = TextEditingController();
   final TextEditingController apellidoController = TextEditingController();
   final TextEditingController telefonoController = TextEditingController();
-  bool _mostrarCampos = false;
-  bool _camposEditables = true;
-  String? pkpersonaApp;
-  List<DniDatos> dniDatos = []; // Cambia el tipo de la lista a DniDatos
-  Future<void> _consultaDni() async {
+  bool _mostrarOpciones2 = true;
+  bool _mostrarBotones = false;
+  bool _mostrarCampos = true;
+  bool _camposEditables = false;
+  String dni = '';
+  String? pkpersona_app;
+  List<dynamic> dniDatos = [];
+
+  Future<void> _consultarDni() async {
+    // Vaciar los campos antes de realizar la consulta
+    setState(() {
+      nombreController.text = '';
+      apellidoController.text = '';
+      telefonoController.text = '';
+      _camposEditables = false; // Por defecto los campos no son editables
+      _mostrarOpciones2 = false; // Ocultar opciones hasta obtener resultados
+      _mostrarBotones = false; // Ocultar botones hasta obtener resultados
+    });
+
     if (dniController.text.trim().isNotEmpty) {
+      print('USANDO DATOS DEL CONTROLADOR');
       try {
         final dynamic resultado = await traerDni(dniController.text.trim());
-
         if (kDebugMode) {
           print('Resultado de la solicitud: $resultado');
         }
 
-        setState(() {
-          if (resultado.isNotEmpty && resultado[0] != null) {
-            dniDatos = [
-              DniDatos(
-                nombre: resultado[0]["nombre"] ?? "",
-                apellido: resultado[0]["apellido"] ?? "",
-                telefono: resultado[0]["telefono"] ?? "",
-              ),
-            ];
+        // Procesar el resultado si no está vacío
+        if (resultado.isNotEmpty) {
+          setState(() {
+            // Asumimos que resultado es una lista con un único objeto JSON
+            final datos = resultado.first as Map<String, dynamic>;
+            dniDatos = [datos]; // Actualizar dniDatos
 
-            nombreController.text = dniDatos[0].nombre;
-            apellidoController.text = dniDatos[0].apellido;
-            telefonoController.text = dniDatos[0].telefono;
-            pkpersonaApp = resultado[0]["pkpersona_app"].toString();
+            // Actualizar los campos de texto con los datos del JSON
+            nombreController.text = datos['nombre'] ?? '';
+            apellidoController.text = datos['apellido'] ?? '';
+            telefonoController.text = datos['telefono'] ?? '';
 
-            // Hacer campos editables si algún dato está vacío o nulo
-            _camposEditables = ![
-              resultado[0]["nombre"],
-              resultado[0]["apellido"],
-              resultado[0]["telefono"],
-            ].every((element) => element != null && element.isNotEmpty);
-
-            _mostrarCampos = true;
-          } else {
-            // No se encontró información, habilitar los campos para que se ingresen manualmente
-            _mostrarCampos = true;
+            // Deshabilitar edición si se encuentran datos
+            _camposEditables = false;
+            _mostrarBotones = true;
+            _mostrarOpciones2 = true;
+          });
+        } else {
+          setState(() {
+            // Hacer los campos editables si no se encuentran datos
             _camposEditables = true;
-            nombreController.clear();
-            apellidoController.clear();
-            telefonoController.clear();
-            pkpersonaApp = null;
-            _mostrarMensajeGuardado('No se encontró información');
-          }
-        });
+            _mostrarBotones = false; // Ocultar botones si no hay resultados
+            _mostrarMensajeGuardado('NO SE ENCONTRO INFORMACIÓN');
+          });
+        }
       } catch (e) {
         if (kDebugMode) {
-          print('Error en la solicitud: $e');
+          print('Error en la solicitud : $e');
         }
-        _mostrarMensajeGuardado('Error en la solicitud');
+        // Maneja el error de acuerdo a tus necesidades
       }
-    } else {
-      _mostrarMensajeGuardado('El DNI no puede estar vacío');
     }
   }
 
@@ -101,7 +104,6 @@ class _DniScreenState extends State<DniScreen> {
   Widget build(BuildContext context) {
     final texto = Theme.of(context).textTheme;
     final size = MediaQuery.of(context).size;
-
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
@@ -183,10 +185,10 @@ class _DniScreenState extends State<DniScreen> {
             ),
           );
         },
-        backgroundColor: Color(0xFF40A5DD), // Color celeste
+        backgroundColor: Color(0xFF40A5DD),
         child: Icon(
           Icons.add,
-          color: Colors.white, // Color blanco para el símbolo "+"
+          color: Colors.white,
         ),
       ),
     );
@@ -217,7 +219,6 @@ class _DniScreenState extends State<DniScreen> {
           },
         ) ??
         false;
-
     if (salir) {
       exit(0);
     }
@@ -238,7 +239,7 @@ class _DniScreenState extends State<DniScreen> {
             SizedBox(height: 20),
             ElevatedButton(
               onPressed: () {
-                _consultaDni();
+                _consultarDni();
                 print('Botón CONSULTAR presionado');
               },
               child: Text(

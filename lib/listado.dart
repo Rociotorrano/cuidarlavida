@@ -17,9 +17,9 @@ void main() {
 }
 
 class ListadoScreen extends StatefulWidget {
-  final List<DniDatos> dniDatos;
+  final List<dynamic> dniDatos;
 
-  const ListadoScreen({required this.dniDatos});
+  ListadoScreen({required this.dniDatos});
 
   @override
   _ListadoScreenState createState() => _ListadoScreenState();
@@ -197,8 +197,7 @@ class _ListadoScreenState extends State<ListadoScreen> {
       Navigator.push(
         context,
         MaterialPageRoute(
-            builder: (context) =>
-                DniScreen()), // Asegúrate de importar DniScreen
+            builder: (context) => DNI()), // Asegúrate de importar DniScreen
       );
     } catch (e) {
       print('Error al guardar los datos: $e');
