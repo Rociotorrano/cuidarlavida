@@ -12,17 +12,22 @@ void main() {
   runApp(
     ChangeNotifierProvider(
       create: (_) => ListadoData(),
+      child: MyApp(),
     ),
   );
 }
 
-class ListadoScreen extends StatefulWidget {
-  final List<dynamic> dniDatos;
-
-  ListadoScreen({required this.dniDatos});
-
+class MyApp extends StatelessWidget {
   @override
-  _ListadoScreenState createState() => _ListadoScreenState();
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Listado App',
+      theme: ThemeData(
+        primarySwatch: Colors.blue,
+      ),
+      home: ListadoScreen(dniDatos: []),
+    );
+  }
 }
 
 class ListadoData extends ChangeNotifier {
@@ -54,6 +59,15 @@ class ListadoData extends ChangeNotifier {
   }
 }
 
+class ListadoScreen extends StatefulWidget {
+  final List<dynamic> dniDatos;
+
+  ListadoScreen({required this.dniDatos});
+
+  @override
+  _ListadoScreenState createState() => _ListadoScreenState();
+}
+
 class _ListadoScreenState extends State<ListadoScreen> {
   String pkcontrol_moto = '';
   String fktipo_control = '';
@@ -75,6 +89,22 @@ class _ListadoScreenState extends State<ListadoScreen> {
     Item(name: 'Licencia'),
   ];
 
+  @override
+  void initState() {
+    super.initState();
+    // Inicializa pkpersona_app, pkmoto_app, etc. si es necesario
+    if (widget.dniDatos.isNotEmpty &&
+        widget.dniDatos[0] is Map<String, dynamic>) {
+      final datos = widget.dniDatos[0] as Map<String, dynamic>;
+
+      // Asegúrate de convertir el valor a String si es necesario
+      pkpersona_app = (datos['pkpersona_app'] ?? '').toString();
+      pkmoto_app = (datos['pkmoto_app'] ?? '').toString();
+      latitud = (datos['latitud'] ?? '').toString();
+      longitud = (datos['longitud'] ?? '').toString();
+    }
+  }
+
   Future<void> _consultaDominio() async {
     try {
       final List<dynamic> resultado =
@@ -87,11 +117,9 @@ class _ListadoScreenState extends State<ListadoScreen> {
           marcaController.text = resultado[0]["marca"] ?? "";
           modeloController.text = resultado[0]["modelo"] ?? "";
           cilindradaController.text = resultado[0]["cilindrada"] ?? "";
-// Hacer los campos no editables
         });
       } else {
         setState(() {
-// Hacer los campos editables
           marcaController.clear();
           modeloController.clear();
           cilindradaController.clear();
@@ -142,48 +170,56 @@ class _ListadoScreenState extends State<ListadoScreen> {
 
   Future<void> _guardarDatos() async {
     if (infraccionesDatos.isEmpty) {
-      _mostrarMensaje("Por favor, primero tome una foto antes de guardar");
+      if (mounted) {
+        _mostrarMensaje("Por favor, primero tome una foto antes de guardar");
+      }
       return;
     }
 
     print('INTENTANDO GUARDAR LOS DATOS');
     print('INFRACCIONESDATOS: $infraccionesDatos');
+
     // Obtener los valores de los controladores y otros datos necesarios
     String dominio = dominioController.text;
     String marca = marcaController.text;
     String modelo = modeloController.text;
     int cilindrada = int.tryParse(cilindradaController.text) ?? 0;
-    String latitud = this.latitud;
-    String longitud = this.longitud;
 
     // Asegúrate de tener valores para las demás variables
     String pkpersona_app = this.pkpersona_app;
     String pkmoto_app = this.pkmoto_app;
     String pkcontrol_moto = this.pkcontrol_moto;
     String fktipo_control = this.fktipo_control;
-    String apellido =
-        widget.dniDatos.isNotEmpty ? widget.dniDatos[0].apellido ?? '' : '';
-    String nombre =
-        widget.dniDatos.isNotEmpty ? widget.dniDatos[0].nombre ?? '' : '';
-    int telefono = widget.dniDatos.isNotEmpty
-        ? int.tryParse(widget.dniDatos[0].telefono ?? '') ?? 0
-        : 0;
+
+    // Manejar la ausencia de datos
+    String apellido = '';
+    String nombre = '';
+    int telefono = 0;
+
+    if (widget.dniDatos.isNotEmpty &&
+        widget.dniDatos[0] is Map<String, dynamic>) {
+      final datos = widget.dniDatos[0] as Map<String, dynamic>;
+      apellido = datos['apellido'] ?? '';
+      nombre = datos['nombre'] ?? '';
+      telefono = int.tryParse(datos['telefono'] ?? '') ?? 0;
+    }
 
     try {
       await cargarControlMoto(
-          context,
-          pkpersona_app,
-          apellido,
-          nombre,
-          telefono,
-          pkmoto_app,
-          dominio,
-          marca,
-          modelo,
-          cilindrada,
-          latitud,
-          longitud,
-          1);
+        context,
+        pkpersona_app,
+        apellido,
+        nombre,
+        telefono,
+        pkmoto_app,
+        dominio,
+        marca,
+        modelo,
+        cilindrada,
+        latitud,
+        longitud,
+        1,
+      );
 
       await tipoControles(fktipo_control);
 
@@ -191,17 +227,21 @@ class _ListadoScreenState extends State<ListadoScreen> {
         await cargarFotoControlMoto(pkcontrol_moto, data);
       }
 
-      _mostrarMensaje("Guardado exitoso");
+      if (mounted) {
+        _mostrarMensaje("Guardado exitoso");
 
-      // Redireccionar a la pantalla de DNI después de mostrar el mensaje
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-            builder: (context) => DNI()), // Asegúrate de importar DniScreen
-      );
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (context) => DNI(), // Asegúrate de importar DniScreen
+          ),
+        );
+      }
     } catch (e) {
-      print('Error al guardar los datos: $e');
-      _mostrarMensaje("Error al guardar los datos");
+      if (mounted) {
+        print('Error al guardar los datos: $e');
+        _mostrarMensaje("Error al guardar los datos");
+      }
     }
   }
 
