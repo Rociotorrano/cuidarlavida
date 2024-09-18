@@ -190,6 +190,28 @@ class _ListadoScreenState extends State<ListadoScreen> {
     );
   }
 
+  Future<void> _guardarTipoControles() async {
+    // Filter items marked with "No" (infracciones == 1)
+    List<Item> itemsMarcadosNo =
+        items.where((item) => item.infracciones == 1).toList();
+
+    if (itemsMarcadosNo.isEmpty) {
+      print('No hay infracciones marcadas con "No" para guardar.');
+      return;
+    }
+
+    // Iterate over the filtered items and call tipoControles
+    for (var item in itemsMarcadosNo) {
+      try {
+        // Assuming `item.name` is used as `fktipo_control` in `tipoControles`
+        await tipoControles(item.name);
+        print('Guardado tipo de control: ${item.name}');
+      } catch (e) {
+        print('Error al guardar tipo de control (${item.name}): $e');
+      }
+    }
+  }
+
   Future<void> _guardarDatos() async {
     if (infraccionesDatos.isEmpty) {
       if (mounted) {
@@ -201,22 +223,27 @@ class _ListadoScreenState extends State<ListadoScreen> {
     print('INTENTANDO GUARDAR LOS DATOS');
     print('INFRACCIONESDATOS: $infraccionesDatos');
 
-    // Obtain values from controllers and other necessary data
     String dominio = dominioController.text;
     String marca = marcaController.text;
     String modelo = modeloController.text;
     int cilindrada = int.tryParse(cilindradaController.text) ?? 0;
 
-    // Ensure to have values for the other variables
     String pkpersona_app = this.pkpersona_app;
     String pkmoto_app = this.pkmoto_app;
     String pkcontrol_moto = this.pkcontrol_moto;
     String fktipo_control = this.fktipo_control;
 
-    // Use the passed data (DNI, apellido, nombre, telefono)
     String apellido = widget.apellido;
     String nombre = widget.nombre;
     int telefono = int.tryParse(widget.telefono) ?? 0;
+
+    List<String> tipoControles = [];
+    try {
+      final controlList = await tipoControles;
+      tipoControles = controlList.map((control) => control.toString()).toList();
+    } catch (e) {
+      print('Error fetching tipoControles: $e');
+    }
 
     try {
       await cargarControlMoto(
@@ -233,9 +260,10 @@ class _ListadoScreenState extends State<ListadoScreen> {
         latitud,
         longitud,
         1,
+        tipoControles, // Pass the tipoControles list
       );
 
-      await tipoControles(fktipo_control);
+      await _guardarTipoControles();
 
       for (var data in infraccionesDatos) {
         await cargarFotoControlMoto(pkcontrol_moto, data);
