@@ -107,6 +107,7 @@ class _ListadoScreenState extends State<ListadoScreen> {
     Item(name: 'Seguro'),
     Item(name: 'Licencia'),
   ];
+
   @override
   void initState() {
     super.initState();
