@@ -135,7 +135,8 @@ Future<List<Login>?> login(
 //?TRAER DNI
 
 Future<List<dynamic>> traerDni(String dni) async {
-  var url = Uri.parse('https://backend.sim.lacosta.gob.ar/transporte/traerDni');
+  var url = Uri.parse('http://11.11.15.20:5011/traerDni');
+  //https://backend.sim.lacosta.gob.ar/transporte/traerDni
 
   try {
     if (dni.isNotEmpty) {
@@ -284,66 +285,83 @@ Future<void> cargarFotoControlMoto(
     throw Exception('Ocurrió un error, intente nuevamente.');
   }
 }
+
 //?FUNCION PARA GUARDAR DATOS DE LA MULTA
+// aca es donde tengo problemas , una vez que apreto el boton guardar me dice que la solicitud esta bien pero a miru le llega el nombre,
+// apellido y telefono + los controles de la moto en null y esto esta en la pantalla de listado
+//data.pkpersona_app, data.pkmoto_app, data.latitud, data.longitud
 
 Future<void> cargarControlMoto(
-    BuildContext context,
-    String pkpersona_app,
-    String apellido,
-    String nombre,
-    int telefono,
-    String pkmoto_app,
-    String dominio,
-    String marca,
-    String modelo,
-    int cilindrada,
-    String latitud,
-    String longitud,
-    int siguiente) async {
-  var url = Uri.parse(
-      'https://backend.sim.lacosta.gob.ar/transporte/cargarControlMoto');
+  BuildContext context,
+  String pkpersona_app,
+  String apellido,
+  String nombre,
+  int telefono,
+  String pkmoto_app,
+  String dominio,
+  String marca,
+  String modelo,
+  int cilindrada,
+  String latitud,
+  String longitud,
+  int siguiente,
+) async {
+  var url = Uri.parse('http://11.11.15.20:5011/cargarControlMoto');
+
+  final jsonData = jsonEncode({
+    "pkpersona_app": pkpersona_app,
+    "apellido": apellido,
+    "nombre": nombre,
+    "telefono": telefono,
+    "pkmoto_app": pkmoto_app,
+    "dominio": dominio,
+    "marca": marca,
+    "modelo": modelo,
+    "cilindrada": cilindrada,
+    "latitud": latitud,
+    "longitud": longitud,
+  });
+
+  print('Payload to be sent: $jsonData');
 
   try {
     var response = await http.post(
       url,
       headers: <String, String>{
         'Content-Type': 'application/json; charset=UTF-8',
-        'Authorization': 'Bearer ${globals.miTokenGlobal}',
+        'Authorization':
+            'Bearer ${globals.miTokenGlobal}', // Ensure this token is valid
       },
-      body: jsonEncode({
-        "pkpersona_app": pkpersona_app,
-        "apellido": apellido,
-        "nombre": nombre,
-        "telefono": telefono,
-        "pkmoto_app": pkmoto_app,
-        "dominio": dominio,
-        "marca": marca,
-        "modelo": modelo,
-        "cilindrada": cilindrada,
-        "latitud": latitud,
-        "longitud": longitud
-      }),
+      body: jsonData,
     );
 
     if (response.statusCode == 200) {
       print('Datos CARGAR CONTROL MOTO guardados exitosamente.');
 
-      if (siguiente == 1)
+      if (siguiente == 1) {
         Navigator.pushReplacement(
           context,
           MaterialPageRoute(builder: (context) => DNI()),
         );
-      return null;
+      }
     } else {
-      print('La respuesta es incorrecta.');
-      var data;
-      _mostrarMensajeGuardar(context, data['error'], 0);
-      return null;
+      print(
+          'La respuesta es incorrecta. Código de estado: ${response.statusCode}');
+      print('Respuesta del servidor: ${response.body}');
+
+      // Try parsing the response body if it's JSON and contains an error message
+      try {
+        final data = jsonDecode(response.body);
+        _mostrarMensajeGuardar(
+            context, data['error'] ?? 'Error desconocido', 0);
+      } catch (e) {
+        _mostrarMensajeGuardar(
+            context, 'Error en la respuesta del servidor.', 0);
+      }
     }
   } catch (error) {
     print('Error al intentar guardar datos: $error');
     _mostrarMensajeGuardar(context, 'Ocurrio un error, intente nuevamente.', 0);
-    return null;
   }
 }
 

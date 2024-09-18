@@ -181,6 +181,10 @@ class _DniScreenState extends State<DniScreen> {
             MaterialPageRoute(
               builder: (context) => ListadoScreen(
                 dniDatos: dniDatos,
+                dni: dniController.text,
+                nombre: nombreController.text,
+                apellido: apellidoController.text,
+                telefono: telefonoController.text,
               ),
             ),
           );

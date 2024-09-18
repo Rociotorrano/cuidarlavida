@@ -25,7 +25,13 @@ class MyApp extends StatelessWidget {
       theme: ThemeData(
         primarySwatch: Colors.blue,
       ),
-      home: ListadoScreen(dniDatos: []),
+      home: ListadoScreen(
+        dniDatos: [],
+        dni: '',
+        nombre: '',
+        apellido: '',
+        telefono: '',
+      ),
     );
   }
 }
@@ -61,8 +67,18 @@ class ListadoData extends ChangeNotifier {
 
 class ListadoScreen extends StatefulWidget {
   final List<dynamic> dniDatos;
+  final String dni;
+  final String nombre;
+  final String apellido;
+  final String telefono;
 
-  ListadoScreen({required this.dniDatos});
+  ListadoScreen({
+    required this.dniDatos,
+    required this.dni,
+    required this.nombre,
+    required this.apellido,
+    required this.telefono,
+  });
 
   @override
   _ListadoScreenState createState() => _ListadoScreenState();
@@ -75,6 +91,9 @@ class _ListadoScreenState extends State<ListadoScreen> {
   String pkmoto_app = '';
   String latitud = '';
   String longitud = '';
+  String apellido = '';
+  String nombre = '';
+  int telefono = 0;
   File? image;
   List<File> infraccionesDatos = [];
   final TextEditingController dominioController = TextEditingController();
@@ -88,21 +107,24 @@ class _ListadoScreenState extends State<ListadoScreen> {
     Item(name: 'Seguro'),
     Item(name: 'Licencia'),
   ];
-
   @override
   void initState() {
     super.initState();
-    // Inicializa pkpersona_app, pkmoto_app, etc. si es necesario
+
+    // Initialize using widget data
     if (widget.dniDatos.isNotEmpty &&
         widget.dniDatos[0] is Map<String, dynamic>) {
       final datos = widget.dniDatos[0] as Map<String, dynamic>;
-
-      // Asegúrate de convertir el valor a String si es necesario
       pkpersona_app = (datos['pkpersona_app'] ?? '').toString();
       pkmoto_app = (datos['pkmoto_app'] ?? '').toString();
       latitud = (datos['latitud'] ?? '').toString();
       longitud = (datos['longitud'] ?? '').toString();
     }
+
+    // Use the data passed from DniScreen
+    apellido = widget.apellido;
+    nombre = widget.nombre;
+    telefono = int.tryParse(widget.telefono) ?? 0;
   }
 
   Future<void> _consultaDominio() async {
@@ -179,30 +201,22 @@ class _ListadoScreenState extends State<ListadoScreen> {
     print('INTENTANDO GUARDAR LOS DATOS');
     print('INFRACCIONESDATOS: $infraccionesDatos');
 
-    // Obtener los valores de los controladores y otros datos necesarios
+    // Obtain values from controllers and other necessary data
     String dominio = dominioController.text;
     String marca = marcaController.text;
     String modelo = modeloController.text;
     int cilindrada = int.tryParse(cilindradaController.text) ?? 0;
 
-    // Asegúrate de tener valores para las demás variables
+    // Ensure to have values for the other variables
     String pkpersona_app = this.pkpersona_app;
     String pkmoto_app = this.pkmoto_app;
     String pkcontrol_moto = this.pkcontrol_moto;
     String fktipo_control = this.fktipo_control;
 
-    // Manejar la ausencia de datos
-    String apellido = '';
-    String nombre = '';
-    int telefono = 0;
-
-    if (widget.dniDatos.isNotEmpty &&
-        widget.dniDatos[0] is Map<String, dynamic>) {
-      final datos = widget.dniDatos[0] as Map<String, dynamic>;
-      apellido = datos['apellido'] ?? '';
-      nombre = datos['nombre'] ?? '';
-      telefono = int.tryParse(datos['telefono'] ?? '') ?? 0;
-    }
+    // Use the passed data (DNI, apellido, nombre, telefono)
+    String apellido = widget.apellido;
+    String nombre = widget.nombre;
+    int telefono = int.tryParse(widget.telefono) ?? 0;
 
     try {
       await cargarControlMoto(
@@ -233,7 +247,7 @@ class _ListadoScreenState extends State<ListadoScreen> {
         Navigator.pushReplacement(
           context,
           MaterialPageRoute(
-            builder: (context) => DNI(), // Asegúrate de importar DniScreen
+            builder: (context) => DNI(), // Ensure to import DniScreen
           ),
         );
       }
