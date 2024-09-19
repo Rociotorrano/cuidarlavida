@@ -62,7 +62,7 @@ class _DniScreenState extends State<DniScreen> {
           setState(() {
             // Asumimos que resultado es una lista con un único objeto JSON
             final datos = resultado.first as Map<String, dynamic>;
-            dniDatos = [datos]; // Actualizar dniDatos
+            dniDatos = [datos];
 
             // Actualizar los campos de texto con los datos del JSON
             nombreController.text = datos['nombre'] ?? '';
@@ -161,7 +161,8 @@ class _DniScreenState extends State<DniScreen> {
                   MaterialPageRoute(
                     builder: (context) => OjoScreen(
                       dniDatos: dniDatos,
-                      pkpersona_app: '', // Pasar la lista dniDatos a OjoScreen
+                      pkpersona_app: pkpersona_app ??
+                          '', // Pasar la lista dniDatos a OjoScreen
                     ),
                   ),
                 ).then((_) {

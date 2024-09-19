@@ -21,15 +21,16 @@ class _OjoScreenState extends State<OjoScreen> {
   @override
   void initState() {
     super.initState();
-    _controles();
+    _traerControles();
   }
 
-  Future<void> _controles() async {
-    List<Map<String, dynamic>> fetchedControles =
-        await traerControles(widget.pkpersona_app);
-    setState(() {
-      controles = fetchedControles;
-    });
+  Future<void> _traerControles() async {
+    if (widget.pkpersona_app.isNotEmpty) {
+      final result = await traerControles(widget.pkpersona_app);
+      setState(() {
+        controles = result;
+      });
+    }
   }
 
   @override
@@ -50,12 +51,13 @@ class _OjoScreenState extends State<OjoScreen> {
           : ListView.builder(
               itemCount: controles.length,
               itemBuilder: (context, index) {
+                final control = controles[index];
                 return ListTile(
-                  title: Text('Multa: ${controles[index]['control']}'),
+                  title: Text('Tipo: ${control['tipo']}'),
                   subtitle: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Fecha: ${controles[index]['fecha']}'),
+                      Text('Fecha: ${control['fecha']}'),
                       Text(
                           'Persona: ${controles[index]['pkpersona_app']}'), // Mostrar pkpersona_app u otros datos
                     ],
