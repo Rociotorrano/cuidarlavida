@@ -31,6 +31,9 @@ class MyApp extends StatelessWidget {
         nombre: '',
         apellido: '',
         telefono: '',
+        fktipoControl: '',
+        cantidad: '',
+        pkpersonaApp: '',
       ),
     );
   }
@@ -66,11 +69,14 @@ class ListadoData extends ChangeNotifier {
 }
 
 class ListadoScreen extends StatefulWidget {
-  final List<dynamic> dniDatos;
+  final List<DniDatos> dniDatos;
   final String dni;
   final String nombre;
   final String apellido;
   final String telefono;
+  final String fktipoControl;
+  final String cantidad;
+  final String pkpersonaApp;
 
   ListadoScreen({
     required this.dniDatos,
@@ -78,6 +84,9 @@ class ListadoScreen extends StatefulWidget {
     required this.nombre,
     required this.apellido,
     required this.telefono,
+    required this.cantidad,
+    required this.fktipoControl,
+    required this.pkpersonaApp,
   });
 
   @override
@@ -96,36 +105,30 @@ class _ListadoScreenState extends State<ListadoScreen> {
   int telefono = 0;
   File? image;
   List<File> infraccionesDatos = [];
+  List<Item> tipoControlesList = [];
   final TextEditingController dominioController = TextEditingController();
   final TextEditingController marcaController = TextEditingController();
   final TextEditingController modeloController = TextEditingController();
   final TextEditingController cilindradaController = TextEditingController();
 
-  final List<Item> items = [
-    Item(name: 'Casco'),
-    Item(name: 'Registro'),
-    Item(name: 'Seguro'),
-    Item(name: 'Licencia'),
-  ];
-
   @override
   void initState() {
     super.initState();
+    final datitosRealesDni =
+        widget.dniDatos.map((item) => item.toJson()).toList();
 
-    // Initialize using widget data
-    if (widget.dniDatos.isNotEmpty &&
-        widget.dniDatos[0] is Map<String, dynamic>) {
-      final datos = widget.dniDatos[0] as Map<String, dynamic>;
-      pkpersona_app = (datos['pkpersona_app'] ?? '').toString();
-      pkmoto_app = (datos['pkmoto_app'] ?? '').toString();
-      latitud = (datos['latitud'] ?? '').toString();
-      longitud = (datos['longitud'] ?? '').toString();
-    }
+    pkpersona_app = (datitosRealesDni[0]['pkpersona_app'] ?? 0).toString();
+    pkmoto_app = (datitosRealesDni[0]['pkmoto_app'] ?? '').toString();
+    latitud = (datitosRealesDni[0]['latitud'] ?? '')
+        .toString(); //poner la latitud y longitud del token
+    longitud = (datitosRealesDni[0]['longitud'] ?? '').toString();
 
     // Use the data passed from DniScreen
     apellido = widget.apellido;
     nombre = widget.nombre;
     telefono = int.tryParse(widget.telefono) ?? 0;
+
+    traerControlesCasco();
   }
 
   Future<void> _consultaDominio() async {
@@ -154,6 +157,51 @@ class _ListadoScreenState extends State<ListadoScreen> {
     }
   }
 
+  Future<void> traerControlesCasco() async {
+    try {
+      final List<dynamic> resultado = await traerTipoControles();
+      print('Resultado de la consulta: $resultado');
+
+      if (resultado.isNotEmpty) {
+        setState(() {
+          // Primero, crea un mapa para contar las infracciones por tipo de control.
+          Map<int, int> infraccionesCountMap = {};
+
+          for (var infraccion in widget.dniDatos[0].infracciones) {
+            int tipoControl = infraccion.fktipo_control;
+            int cantidad = infraccion.cantidad;
+
+            if (infraccionesCountMap.containsKey(tipoControl)) {
+              infraccionesCountMap[tipoControl] =
+                  (infraccionesCountMap[tipoControl] ?? 0) + cantidad;
+            } else {
+              infraccionesCountMap[tipoControl] = cantidad;
+            }
+          }
+
+          // Luego, mapea `resultado` a `tipoControlesList`, actualizando `infracciones` según el mapa.
+          tipoControlesList = resultado.map((item) {
+            int tipoControl = item['pktipo_control'] ?? 0;
+            int infraccionesCount = infraccionesCountMap[tipoControl] ?? 0;
+
+            return Item(
+                name: item['control'] ?? '', // Usar 'control' aquí
+                isSelected: true,
+                infracciones: infraccionesCount,
+                pktipo_control: item['pktipo_control']);
+          }).toList();
+        });
+      } else {
+        setState(() {
+          tipoControlesList.clear();
+          _mostrarMensajeGuardado('No se encontró información');
+        });
+      }
+    } catch (e) {
+      print('Error en la solicitud: $e');
+    }
+  }
+
   Future<void> _mostrarMensajeGuardado(String mensaje) async {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -161,13 +209,6 @@ class _ListadoScreenState extends State<ListadoScreen> {
         duration: const Duration(seconds: 2),
       ),
     );
-  }
-
-  void _seleccionInfracciones() {
-    for (var item in items) {
-      item.infracciones = item.isSelected == true ? 1 : 0;
-    }
-    setState(() {});
   }
 
   Future<void> _sacarFoto(int index) async {
@@ -191,22 +232,28 @@ class _ListadoScreenState extends State<ListadoScreen> {
     );
   }
 
-  Future<void> _guardarTipoControles() async {
-    // Filter items marked with "No" (infracciones == 1)
+  Future<void> _guardartipoControl() async {
+    if (tipoControlesList.isEmpty) {
+      print('La lista de tipoControlesList está vacía. $tipoControlesList');
+      return;
+    }
+    // Filtra los items marcados con "No" (infracciones == 1)
     List<Item> itemsMarcadosNo =
-        items.where((item) => item.infracciones == 1).toList();
+        tipoControlesList.where((item) => item.infracciones == 0).toList();
 
     if (itemsMarcadosNo.isEmpty) {
       print('No hay infracciones marcadas con "No" para guardar.');
       return;
     }
 
-    // Iterate over the filtered items and call tipoControles
+    // Itera sobre los items filtrados y llama a traerTipoControles
     for (var item in itemsMarcadosNo) {
       try {
-        // Assuming `item.name` is used as `fktipo_control` in `tipoControles`
-        await tipoControles(item.name);
-        print('Guardado tipo de control: ${item.name}');
+        // Asegúrate de que `traerTipoControles` sea la función correcta
+        // final List<dynamic> tipoControlesResult = await traerTipoControles();
+
+        // Aquí podrías realizar alguna acción con el resultado de `traerTipoControles`
+        print('Tipo de control guardado para: ${item.name}');
       } catch (e) {
         print('Error al guardar tipo de control (${item.name}): $e');
       }
@@ -240,13 +287,24 @@ class _ListadoScreenState extends State<ListadoScreen> {
 
     List<String> tipoControles = [];
     try {
-      final controlList = await tipoControles;
+      final controlList = tipoControles;
       tipoControles = controlList.map((control) => control.toString()).toList();
     } catch (e) {
       print('Error fetching tipoControles: $e');
     }
 
     try {
+      List<Item> itemsMarcadosNo =
+          tipoControlesList.where((item) => item.infracciones == 1).toList();
+
+      if (itemsMarcadosNo.isEmpty) {
+        print('No hay infracciones marcadas con "No" para guardar.');
+        return;
+      }
+      // for (var item in itemsMarcadosNo) {
+      //   print('Tipo de control guardado para: ${item}');
+      // }
+
       await cargarControlMoto(
         context,
         pkpersona_app,
@@ -261,14 +319,14 @@ class _ListadoScreenState extends State<ListadoScreen> {
         latitud,
         longitud,
         1,
-        tipoControles, // Pass the tipoControles list
+        itemsMarcadosNo,
       );
 
-      await _guardarTipoControles();
+      // await _guardartipoControl();
 
-      for (var data in infraccionesDatos) {
-        await cargarFotoControlMoto(pkcontrol_moto, data);
-      }
+      // for (var data in infraccionesDatos) {
+      //   await cargarFotoControlMoto(pkcontrol_moto, data);
+      // }
 
       if (mounted) {
         _mostrarMensaje("Guardado exitoso");
@@ -321,7 +379,7 @@ class _ListadoScreenState extends State<ListadoScreen> {
       width: double.infinity,
       height: double.infinity,
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.all(20.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
@@ -340,17 +398,18 @@ class _ListadoScreenState extends State<ListadoScreen> {
     return Container(
       height: MediaQuery.of(context).size.height * 0.4,
       child: ListView.builder(
-        itemCount: items.length,
+        itemCount: tipoControlesList.length,
         itemBuilder: (context, index) {
+          final item = tipoControlesList[index];
           return ListTile(
-            title: Text(items[index].name),
+            title: Text(item.name),
             trailing: Row(
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                _buildRadioButton(items[index], 'Sí', false, index),
-                _buildRadioButton(items[index], 'No', true, index),
-                SizedBox(width: 8),
-                _buildCircleIndicator(items[index]),
+                _buildRadioButton(item, 'Sí', true),
+                _buildRadioButton(item, 'No', false),
+                SizedBox(width: 2),
+                _buildCircleIndicator(item),
               ],
             ),
           );
@@ -359,21 +418,21 @@ class _ListadoScreenState extends State<ListadoScreen> {
     );
   }
 
-  Widget _buildRadioButton(Item item, String label, bool value, [int? index]) {
+  Widget _buildRadioButton(Item item, String label, bool value) {
     return Row(
       children: [
         Text(label),
         Radio<bool>(
           value: value,
           groupValue: item.isSelected,
-          onChanged: (bool? value) {
+          onChanged: (bool? newValue) {
             setState(() {
-              item.isSelected = value;
-              _seleccionInfracciones();
+              item.isSelected = newValue;
+              // Actualiza el estado o realiza alguna acción si es necesario
             });
           },
         ),
-        SizedBox(width: 8),
+        SizedBox(width: 20),
       ],
     );
   }
@@ -536,6 +595,20 @@ class Item {
   String name;
   bool? isSelected;
   int infracciones;
+  int pktipo_control;
 
-  Item({required this.name, this.isSelected, this.infracciones = 0});
+  Item(
+      {required this.name,
+      this.isSelected,
+      this.infracciones = 0,
+      this.pktipo_control = 0});
+
+  Map<String, dynamic> toJson() {
+    return {
+      'name': name,
+      'isSelected': isSelected,
+      'infracciones': infracciones,
+      'pktipo_control': pktipo_control,
+    };
+  }
 }

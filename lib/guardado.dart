@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:cuidar_la_vida/dni.dart';
 import 'package:cuidar_la_vida/globals.dart';
+import 'package:cuidar_la_vida/listado.dart';
 import 'package:cuidar_la_vida/main.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
@@ -135,7 +136,7 @@ Future<List<Login>?> login(
 //?TRAER DNI
 
 Future<List<dynamic>> traerDni(String dni) async {
-  var url = Uri.parse('https://backend.sim.lacosta.gob.ar/transporte/traerDni');
+  var url = Uri.parse('http://11.11.15.20:5011/traerDni');
   //https://backend.sim.lacosta.gob.ar/transporte/traerDni
   //http://11.11.15.20:5011/
 
@@ -176,8 +177,7 @@ Future<List<dynamic>> traerDni(String dni) async {
 //?FUNCION PARA TRAER CONTROLES QUE LE HICIERON A LA MOTO (MENU)
 
 Future<List<Map<String, dynamic>>> traerControles(String pkpersona_app) async {
-  var url =
-      Uri.parse('https://backend.sim.lacosta.gob.ar/transporte/traerControles');
+  var url = Uri.parse('http://11.11.15.20:5011/traerControles');
 
   try {
     if (pkpersona_app.isNotEmpty) {
@@ -216,8 +216,7 @@ Future<List<Map<String, dynamic>>> traerControles(String pkpersona_app) async {
 //?TRAER LOS LOS DOMINIOS DE LAS MOTOS
 
 Future<List<dynamic>> traerDominioMoto(String dominio) async {
-  var url = Uri.parse(
-      'https://backend.sim.lacosta.gob.ar/transporte/traerDominioMoto');
+  var url = Uri.parse('http://11.11.15.20:5011/traerDominioMoto');
 
   try {
     if (dominio.isNotEmpty) {
@@ -247,6 +246,41 @@ Future<List<dynamic>> traerDominioMoto(String dominio) async {
       }
     } else {
       print('El dominio está vacío');
+      return [];
+    }
+  } catch (e) {
+    print('Ocurrió un error: $e');
+    return [];
+  }
+}
+
+//?TRAER LOS CONTROLES PARA MARCAR AL LADO DE LOS SI Y NO
+
+Future<List<dynamic>> traerTipoControles() async {
+  var url = Uri.parse('http://11.11.15.20:5011/traerTipoControles');
+
+  try {
+    final response = await http.post(
+      url,
+      headers: <String, String>{
+        'Content-Type': 'application/json; charset=UTF-8',
+        'Authorization': 'Bearer ${globals.miTokenGlobal}',
+      },
+    );
+
+    print('tipocontoles: ${response.body}');
+
+    if (response.statusCode == 200) {
+      final dynamic result = jsonDecode(response.body);
+
+      if (result is List && result.isNotEmpty) {
+        return result;
+      } else {
+        print('No se encontró un tipocontoles valido');
+        return [];
+      }
+    } else {
+      print('Error en la respuesta del servidor: ${response.statusCode}');
       return [];
     }
   } catch (e) {
@@ -288,9 +322,6 @@ Future<void> cargarFotoControlMoto(
 }
 
 //?FUNCION PARA GUARDAR DATOS DE LA MULTA
-// aca es donde tengo problemas , una vez que apreto el boton guardar me dice que la solicitud esta bien pero a miru le llega el nombre,
-// apellido y telefono + los controles de la moto en null y esto esta en la pantalla de listado
-//data.pkpersona_app, data.pkmoto_app, data.latitud, data.longitud
 
 Future<void> cargarControlMoto(
   BuildContext context,
@@ -306,11 +337,10 @@ Future<void> cargarControlMoto(
   String latitud,
   String longitud,
   int siguiente,
-  List<String> tipoControles,
+  List<Item> tipoControles,
 ) async {
-  var url = Uri.parse(
-      'https://backend.sim.lacosta.gob.ar/transporte/cargarControlMoto');
-
+  var url = Uri.parse('http://11.11.15.20:5011/CargarControlMoto');
+  final tipoControlesJson = tipoControles.map((item) => item.toJson()).toList();
   final jsonData = jsonEncode({
     "pkpersona_app": pkpersona_app,
     "apellido": apellido,
@@ -323,7 +353,7 @@ Future<void> cargarControlMoto(
     "cilindrada": cilindrada,
     "latitud": latitud,
     "longitud": longitud,
-    "tipoControles": tipoControles,
+    "tipoControles": tipoControlesJson,
   });
 
   print('Payload to be sent: $jsonData');

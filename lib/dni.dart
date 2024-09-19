@@ -36,7 +36,7 @@ class _DniScreenState extends State<DniScreen> {
   bool _camposEditables = false;
   String dni = '';
   String? pkpersona_app;
-  List<dynamic> dniDatos = [];
+  List<DniDatos> dniDatos = [];
 
   Future<void> _consultarDni() async {
     // Vaciar los campos antes de realizar la consulta
@@ -61,8 +61,9 @@ class _DniScreenState extends State<DniScreen> {
         if (resultado.isNotEmpty) {
           setState(() {
             // Asumimos que resultado es una lista con un único objeto JSON
-            final datos = resultado.first as Map<String, dynamic>;
-            dniDatos = [datos];
+            final datos = resultado.first as Map<String,
+                dynamic>; // Asegúrate de que el primer ítem sea un Map
+            dniDatos = [DniDatos.fromJson(datos)];
 
             // Actualizar los campos de texto con los datos del JSON
             nombreController.text = datos['nombre'] ?? '';
@@ -177,6 +178,7 @@ class _DniScreenState extends State<DniScreen> {
       body: _buildBody(),
       floatingActionButton: FloatingActionButton(
         onPressed: () {
+          print("antes de mandar $dniDatos");
           Navigator.push(
             context,
             MaterialPageRoute(
@@ -186,6 +188,9 @@ class _DniScreenState extends State<DniScreen> {
                 nombre: nombreController.text,
                 apellido: apellidoController.text,
                 telefono: telefonoController.text,
+                cantidad: '',
+                fktipoControl: '',
+                pkpersonaApp: '',
               ),
             ),
           );
@@ -313,22 +318,68 @@ class _DniScreenState extends State<DniScreen> {
   }
 }
 
+class Infraccion {
+  final int cantidad;
+  final int fktipo_control;
+
+  Infraccion({
+    required this.cantidad,
+    required this.fktipo_control,
+  });
+
+  factory Infraccion.fromJson(Map<String, dynamic> json) {
+    return Infraccion(
+      cantidad: json['cantidad'] ?? 0,
+      fktipo_control: json['fktipo_control'] ?? 0,
+    );
+  }
+}
+
 class DniDatos {
-  final String nombre;
+  final List<Infraccion> infracciones;
+  final int pkpersonaApp;
+  final int dni;
   final String apellido;
+  final String nombre;
   final String telefono;
+  final int eliminado;
 
   DniDatos({
-    required this.nombre,
+    required this.infracciones,
+    required this.pkpersonaApp,
+    required this.dni,
     required this.apellido,
+    required this.nombre,
     required this.telefono,
+    required this.eliminado,
   });
 
   factory DniDatos.fromJson(Map<String, dynamic> json) {
+    var infraccionesJson = json['infracciones'] as List<dynamic>;
+    List<Infraccion> infraccionesList = infraccionesJson
+        .map((i) => Infraccion.fromJson(i as Map<String, dynamic>))
+        .toList();
+
     return DniDatos(
-      nombre: json['nombre'] ?? '',
+      infracciones: infraccionesList,
+      pkpersonaApp: json['pkpersona_app'] ?? 0,
+      dni: json['dni'] ?? 0,
       apellido: json['apellido'] ?? '',
+      nombre: json['nombre'] ?? '',
       telefono: json['telefono'] ?? '',
+      eliminado: json['eliminado'] ?? 0,
     );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'infracciones': infracciones,
+      'pkpersona_app': pkpersonaApp,
+      'dni': dni,
+      'apellido': apellido,
+      'nombre': nombre,
+      'telefono': telefono,
+      'eliminado': eliminado,
+    };
   }
 }
