@@ -177,7 +177,8 @@ Future<List<dynamic>> traerDni(String dni) async {
 //?FUNCION PARA TRAER CONTROLES QUE LE HICIERON A LA MOTO (MENU)
 
 Future<List<Map<String, dynamic>>> traerControles(String pkpersona_app) async {
-  var url = Uri.parse('https://backend.sim.lacosta.gob.ar/transporte');
+  var url =
+      Uri.parse('https://backend.sim.lacosta.gob.ar/transporte/traerControles');
 
   try {
     if (pkpersona_app.isNotEmpty) {
@@ -216,7 +217,8 @@ Future<List<Map<String, dynamic>>> traerControles(String pkpersona_app) async {
 //?TRAER LOS LOS DOMINIOS DE LAS MOTOS
 
 Future<List<dynamic>> traerDominioMoto(String dominio) async {
-  var url = Uri.parse('http://11.11.15.20:5011/traerDominioMoto');
+  var url = Uri.parse(
+      'https://backend.sim.lacosta.gob.ar/transporte/traerDominioMoto');
 
   try {
     if (dominio.isNotEmpty) {
@@ -257,7 +259,8 @@ Future<List<dynamic>> traerDominioMoto(String dominio) async {
 //?TRAER LOS CONTROLES PARA MARCAR AL LADO DE LOS SI Y NO
 
 Future<List<dynamic>> traerTipoControles() async {
-  var url = Uri.parse('http://11.11.15.20:5011/traerTipoControles');
+  var url = Uri.parse(
+      'https://backend.sim.lacosta.gob.ar/transporte/traerTipoControles');
 
   try {
     final response = await http.post(
@@ -341,7 +344,8 @@ Future<void> cargarControlMoto(
     String pkcontrol_moto,
     List<File> imagePath) async {
   print('CARGA FINAL ARRANCA');
-  var url = Uri.parse('http://11.11.15.20:5011/CargarControlMoto');
+  var url = Uri.parse(
+      'https://backend.sim.lacosta.gob.ar/transporte/CargarControlMoto');
 
   try {
     final tipoControlesJson =
