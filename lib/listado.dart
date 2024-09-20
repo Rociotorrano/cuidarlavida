@@ -293,47 +293,49 @@ class _ListadoScreenState extends State<ListadoScreen> {
     }
 
     try {
+      // Upload the images first
+      // for (var image in infraccionesDatos) {
+      //   await cargarFotoControlMoto(pkcontrol_moto, image);
+      // }
+
       List<Item> itemsMarcadosNo =
-          tipoControlesList.where((item) => item.infracciones == 1).toList();
+          tipoControlesList.where((item) => item.isSelected == false).toList();
 
       if (itemsMarcadosNo.isEmpty) {
         print('No hay infracciones marcadas con "No" para guardar.');
         return;
       }
-      // for (var item in itemsMarcadosNo) {
-      //   print('Tipo de control guardado para: ${item}');
-      // }
 
       await cargarControlMoto(
-        context,
-        pkpersona_app,
-        apellido,
-        nombre,
-        telefono,
-        pkmoto_app!,
-        dominio,
-        marca,
-        modelo,
-        cilindrada,
-        latitud,
-        longitud,
-        1,
-        itemsMarcadosNo,
-      );
-
-      // await _guardartipoControl();
-
-      // for (var data in infraccionesDatos) {
-      //   await cargarFotoControlMoto(pkcontrol_moto, data);
-      // }
+          context,
+          pkpersona_app,
+          apellido,
+          nombre,
+          telefono,
+          pkmoto_app!,
+          dominio,
+          marca,
+          modelo,
+          cilindrada,
+          latitud,
+          longitud,
+          1,
+          itemsMarcadosNo,
+          pkcontrol_moto,
+          infraccionesDatos);
 
       if (mounted) {
-        _mostrarMensaje("Guardado exitoso");
-
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Datos guardados con éxito'),
+            duration: const Duration(seconds: 2),
+          ),
+        );
+        await Future.delayed(Duration(seconds: 2));
         Navigator.pushReplacement(
           context,
           MaterialPageRoute(
-            builder: (context) => DNI(), // Ensure to import DniScreen
+            builder: (context) => DNI(),
           ),
         );
       }
@@ -424,7 +426,6 @@ class _ListadoScreenState extends State<ListadoScreen> {
           onChanged: (bool? newValue) {
             setState(() {
               item.isSelected = newValue;
-              item.infracciones = newValue == true ? 0 : 1;
             });
           },
         ),

@@ -136,7 +136,7 @@ Future<List<Login>?> login(
 //?TRAER DNI
 
 Future<List<dynamic>> traerDni(String dni) async {
-  var url = Uri.parse('http://11.11.15.20:5011/traerDni');
+  var url = Uri.parse('https://backend.sim.lacosta.gob.ar/transporte/traerDni');
   //https://backend.sim.lacosta.gob.ar/transporte/traerDni
   //http://11.11.15.20:5011/
 
@@ -177,7 +177,7 @@ Future<List<dynamic>> traerDni(String dni) async {
 //?FUNCION PARA TRAER CONTROLES QUE LE HICIERON A LA MOTO (MENU)
 
 Future<List<Map<String, dynamic>>> traerControles(String pkpersona_app) async {
-  var url = Uri.parse('http://11.11.15.20:5011/traerControles');
+  var url = Uri.parse('https://backend.sim.lacosta.gob.ar/transporte');
 
   try {
     if (pkpersona_app.isNotEmpty) {
@@ -324,80 +324,141 @@ Future<void> cargarFotoControlMoto(
 //?FUNCION PARA GUARDAR DATOS DE LA MULTA
 
 Future<void> cargarControlMoto(
-  BuildContext context,
-  String pkpersona_app,
-  String apellido,
-  String nombre,
-  int telefono,
-  String pkmoto_app,
-  String dominio,
-  String marca,
-  String modelo,
-  int cilindrada,
-  String latitud,
-  String longitud,
-  int siguiente,
-  List<Item> tipoControles,
-) async {
+    BuildContext context,
+    String pkpersona_app,
+    String apellido,
+    String nombre,
+    int telefono,
+    String pkmoto_app,
+    String dominio,
+    String marca,
+    String modelo,
+    int cilindrada,
+    String latitud,
+    String longitud,
+    int siguiente,
+    List<Item> tipoControles,
+    String pkcontrol_moto,
+    List<File> imagePath) async {
+  print('CARGA FINAL ARRANCA');
   var url = Uri.parse('http://11.11.15.20:5011/CargarControlMoto');
-  final tipoControlesJson = tipoControles.map((item) => item.toJson()).toList();
-  final jsonData = jsonEncode({
-    "pkpersona_app": pkpersona_app,
-    "apellido": apellido,
-    "nombre": nombre,
-    "telefono": telefono,
-    "pkmoto_app": pkmoto_app,
-    "dominio": dominio,
-    "marca": marca,
-    "modelo": modelo,
-    "cilindrada": cilindrada,
-    "latitud": latitud,
-    "longitud": longitud,
-    "tipoControles": tipoControlesJson,
-  });
-
-  print('Payload to be sent: $jsonData');
 
   try {
-    var response = await http.post(
-      url,
-      headers: <String, String>{
-        'Content-Type': 'application/json; charset=UTF-8',
-        'Authorization':
-            'Bearer ${globals.miTokenGlobal}', // Ensure this token is valid
-      },
-      body: jsonData,
-    );
+    final tipoControlesJson =
+        tipoControles.map((item) => item.toJson()).toList();
+    var request = http.MultipartRequest('POST', url)
+      ..headers.addAll({
+        'Content-Type': 'multipart/form-data',
+        'Authorization': 'Bearer ${globals.miTokenGlobal}',
+      })
+      ..fields['pkcontrol_moto'] = pkcontrol_moto
+      ..fields["pkpersona_app"] = pkpersona_app
+      ..fields["apellido"] = apellido
+      ..fields["nombre"] = nombre
+      ..fields["telefono"] = telefono.toString()
+      ..fields["pkmoto_app"] = pkmoto_app
+      ..fields["dominio"] = dominio
+      ..fields["marca"] = marca
+      ..fields["modelo"] = modelo
+      ..fields["cilindrada"] = cilindrada.toString()
+      ..fields["latitud"] = latitud
+      ..fields["longitud"] = longitud
+      ..fields["tipoControles"] = tipoControlesJson.toString()
+      ..files;
+    // for (var image in imagePath) {
+    //   request.add(await http.MultipartFile.fromPath('imagePath', image.path));
+    // }
+
+    print("AVEEEEEEEEEEEE $request");
+    var response = await request.send();
 
     if (response.statusCode == 200) {
-      print('Datos CARGAR CONTROL MOTO guardados exitosamente.');
-
-      if (siguiente == 1) {
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (context) => DNI()),
-        );
-      }
+      print('DATOS FINAL GUARDADOS.');
     } else {
-      print(
-          'La respuesta es incorrecta. Código de estado: ${response.statusCode}');
-      print('Respuesta del servidor: ${response.body}');
-
-      // Try parsing the response body if it's JSON and contains an error message
-      try {
-        final data = jsonDecode(response.body);
-        _mostrarMensajeGuardar(
-            context, data['error'] ?? 'Error desconocido', 0);
-      } catch (e) {
-        _mostrarMensajeGuardar(
-            context, 'Error en la respuesta del servidor.', 0);
-      }
+      print('DATOS FINAL TODO MAL.');
+      throw Exception('Error al guardar');
     }
   } catch (error) {
-    print('Error al intentar guardar datos: $error');
-    _mostrarMensajeGuardar(context, 'Ocurrio un error, intente nuevamente.', 0);
+    print('Error al intentar guardar datos FINAL: $error');
+    throw Exception('Ocurrió un error, intente nuevamente.');
   }
 }
+
+// Future<void> cargarControlMoto(
+//   BuildContext context,
+//   String pkpersona_app,
+//   String apellido,
+//   String nombre,
+//   int telefono,
+//   String pkmoto_app,
+//   String dominio,
+//   String marca,
+//   String modelo,
+//   int cilindrada,
+//   String latitud,
+//   String longitud,
+//   int siguiente,
+//   List<Item> tipoControles,
+// ) async {
+//   var url = Uri.parse('http://11.11.15.20:5011/CargarControlMoto');
+//   final tipoControlesJson = tipoControles.map((item) => item.toJson()).toList();
+//   final jsonData = jsonEncode({
+//     "pkpersona_app": pkpersona_app,
+//     "apellido": apellido,
+//     "nombre": nombre,
+//     "telefono": telefono,
+//     "pkmoto_app": pkmoto_app,
+//     "dominio": dominio,
+//     "marca": marca,
+//     "modelo": modelo,
+//     "cilindrada": cilindrada,
+//     "latitud": latitud,
+//     "longitud": longitud,
+//     "tipoControles": tipoControlesJson,
+//   });
+
+//   print('Payload to be sent: $jsonData');
+
+//   try {
+//     var response = await http.post(
+//       url,
+//       headers: <String, String>{
+//         'Content-Type': 'application/json; charset=UTF-8',
+//         'Authorization':
+//             'Bearer ${globals.miTokenGlobal}', // Ensure this token is valid
+//       },
+//       body: jsonData,
+//     );
+
+//     if (response.statusCode == 200) {
+//       print('Datos CARGAR CONTROL MOTO guardados exitosamente.');
+
+//       if (siguiente == 1) {
+//         Navigator.pushReplacement(
+//           context,
+//           MaterialPageRoute(builder: (context) => DNI()),
+//         );
+//       }
+//     } else {
+//       print(
+//           'La respuesta es incorrecta. Código de estado: ${response.statusCode}');
+//       print('Respuesta del servidor: ${response.body}');
+
+//       // Try parsing the response body if it's JSON and contains an error message
+//       try {
+//         final data = jsonDecode(response.body);
+//         _mostrarMensajeGuardar(
+//             context, data['error'] ?? 'Error desconocido', 0);
+//       } catch (e) {
+//         _mostrarMensajeGuardar(
+//             context, 'Error en la respuesta del servidor.', 0);
+//       }
+//     }
+//   } catch (error) {
+//     print('Error al intentar guardar datos: $error');
+//     _mostrarMensajeGuardar(context, 'Ocurrio un error, intente nuevamente.', 0);
+//   }
+// }
 
 //?GUARDA EL TIPO DE CONTROL QUE LE HICIERON A LA MOTO
 
