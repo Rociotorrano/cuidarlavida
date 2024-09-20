@@ -118,7 +118,7 @@ class _ListadoScreenState extends State<ListadoScreen> {
         widget.dniDatos.map((item) => item.toJson()).toList();
 
     pkpersona_app = (datitosRealesDni[0]['pkpersona_app'] ?? 0).toString();
-    pkmoto_app = (datitosRealesDni[0]['pkmoto_app'] ?? '').toString();
+    pkmoto_app = (datitosRealesDni[0]['pkmoto_app'] ?? 0).toString();
     latitud = (datitosRealesDni[0]['latitud'] ?? '')
         .toString(); //poner la latitud y longitud del token
     longitud = (datitosRealesDni[0]['longitud'] ?? '').toString();
@@ -234,10 +234,11 @@ class _ListadoScreenState extends State<ListadoScreen> {
 
   Future<void> _guardartipoControl() async {
     if (tipoControlesList.isEmpty) {
-      print('La lista de tipoControlesList está vacía. $tipoControlesList');
+      print('La lista de tipoControlesList está vacía.');
       return;
     }
-    // Filtra los items marcados con "No" (infracciones == 1)
+
+    // Filter items where `infracciones == 0` (which means "No" is selected)
     List<Item> itemsMarcadosNo =
         tipoControlesList.where((item) => item.infracciones == 0).toList();
 
@@ -246,13 +247,10 @@ class _ListadoScreenState extends State<ListadoScreen> {
       return;
     }
 
-    // Itera sobre los items filtrados y llama a traerTipoControles
+    // Proceed to save only the items marked with "No"
     for (var item in itemsMarcadosNo) {
       try {
-        // Asegúrate de que `traerTipoControles` sea la función correcta
-        // final List<dynamic> tipoControlesResult = await traerTipoControles();
-
-        // Aquí podrías realizar alguna acción con el resultado de `traerTipoControles`
+        // Here you could call the save function
         print('Tipo de control guardado para: ${item.name}');
       } catch (e) {
         print('Error al guardar tipo de control (${item.name}): $e');
@@ -395,26 +393,22 @@ class _ListadoScreenState extends State<ListadoScreen> {
   }
 
   Widget _buildInfraccionesList() {
-    return Container(
-      height: MediaQuery.of(context).size.height * 0.4,
-      child: ListView.builder(
-        itemCount: tipoControlesList.length,
-        itemBuilder: (context, index) {
-          final item = tipoControlesList[index];
-          return ListTile(
-            title: Text(item.name),
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                _buildRadioButton(item, 'Sí', true),
-                _buildRadioButton(item, 'No', false),
-                SizedBox(width: 2),
-                _buildCircleIndicator(item),
-              ],
-            ),
-          );
-        },
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: tipoControlesList.map((item) {
+        return ListTile(
+          title: Text(item.name),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              _buildRadioButton(item, 'Sí', true),
+              _buildRadioButton(item, 'No', false),
+              SizedBox(width: 2),
+              _buildCircleIndicator(item),
+            ],
+          ),
+        );
+      }).toList(),
     );
   }
 
@@ -424,11 +418,12 @@ class _ListadoScreenState extends State<ListadoScreen> {
         Text(label),
         Radio<bool>(
           value: value,
-          groupValue: item.isSelected,
+          groupValue:
+              item.isSelected, // This is controlling the selection state
           onChanged: (bool? newValue) {
             setState(() {
               item.isSelected = newValue;
-              // Actualiza el estado o realiza alguna acción si es necesario
+              item.infracciones = newValue == true ? 0 : 1;
             });
           },
         ),
