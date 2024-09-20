@@ -97,7 +97,7 @@ class _ListadoScreenState extends State<ListadoScreen> {
   String pkcontrol_moto = '';
   String fktipo_control = '';
   String pkpersona_app = '';
-  String pkmoto_app = '';
+  String? pkmoto_app;
   String latitud = '';
   String longitud = '';
   String apellido = '';
@@ -140,6 +140,7 @@ class _ListadoScreenState extends State<ListadoScreen> {
 
       if (resultado.isNotEmpty) {
         setState(() {
+          pkmoto_app = resultado[0]["pkmoto_app"].toString();
           marcaController.text = resultado[0]["marca"] ?? "";
           modeloController.text = resultado[0]["modelo"] ?? "";
           cilindradaController.text = resultado[0]["cilindrada"] ?? "";
@@ -275,7 +276,7 @@ class _ListadoScreenState extends State<ListadoScreen> {
     int cilindrada = int.tryParse(cilindradaController.text) ?? 0;
 
     String pkpersona_app = this.pkpersona_app;
-    String pkmoto_app = this.pkmoto_app;
+    String? pkmoto_app = this.pkmoto_app;
     String pkcontrol_moto = this.pkcontrol_moto;
     String fktipo_control = this.fktipo_control;
 
@@ -309,7 +310,7 @@ class _ListadoScreenState extends State<ListadoScreen> {
         apellido,
         nombre,
         telefono,
-        pkmoto_app,
+        pkmoto_app!,
         dominio,
         marca,
         modelo,
