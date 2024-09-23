@@ -100,6 +100,7 @@ class _ListadoScreenState extends State<ListadoScreen> {
   String? pkmoto_app;
   String latitud = '';
   String longitud = '';
+  String dni = '';
   String apellido = '';
   String nombre = '';
   int telefono = 0;
@@ -129,7 +130,9 @@ class _ListadoScreenState extends State<ListadoScreen> {
     longitud =
         (datitosRealesDni.isNotEmpty ? datitosRealesDni[0]['longitud'] : '')
             .toString();
-
+    dni = (datitosRealesDni.isNotEmpty ? datitosRealesDni[0]['dni'] : '')
+        .toString();
+    print("DNIIIIIIIIIII $dni");
     // Use the data passed from DniScreen
     apellido = widget.apellido;
     nombre = widget.nombre;
@@ -277,6 +280,9 @@ class _ListadoScreenState extends State<ListadoScreen> {
 
     print('INTENTANDO GUARDAR LOS DATOS');
     print('INFRACCIONESDATOS: $infraccionesDatos');
+    print('INFRACCIONESDATOS: $this.pkpersona_app');
+    print('INFRACCIONESDATOS: $this.dni');
+    print('INFRACCIONESDATOS: $this.pkcontrol_moto');
 
     String dominio = dominioController.text;
     String marca = marcaController.text;
@@ -284,6 +290,7 @@ class _ListadoScreenState extends State<ListadoScreen> {
     int cilindrada = int.tryParse(cilindradaController.text) ?? 0;
 
     String pkpersona_app = this.pkpersona_app;
+    String dni = this.dni;
     String? pkmoto_app = this.pkmoto_app;
     String pkcontrol_moto = this.pkcontrol_moto;
     String fktipo_control = this.fktipo_control;
@@ -316,6 +323,7 @@ class _ListadoScreenState extends State<ListadoScreen> {
 
       await cargarControlMoto(
           context,
+          dni,
           pkpersona_app,
           apellido,
           nombre,

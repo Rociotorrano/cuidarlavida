@@ -34,7 +34,7 @@ class _DniScreenState extends State<DniScreen> {
   bool _mostrarBotones = false;
   bool _mostrarCampos = true;
   bool _camposEditables = false;
-  String dni = '';
+  String? dni;
   String? pkpersona_app;
   List<DniDatos> dniDatos = [];
 
@@ -44,6 +44,7 @@ class _DniScreenState extends State<DniScreen> {
       nombreController.text = '';
       apellidoController.text = '';
       telefonoController.text = '';
+
       _camposEditables = false; // Por defecto los campos no son editables
       _mostrarOpciones2 = false; // Ocultar opciones hasta obtener resultados
       _mostrarBotones = false; // Ocultar botones hasta obtener resultados
@@ -63,12 +64,15 @@ class _DniScreenState extends State<DniScreen> {
             // Asumimos que resultado es una lista con un único objeto JSON
             final datos = resultado.first as Map<String,
                 dynamic>; // Asegúrate de que el primer ítem sea un Map
-            dniDatos = [DniDatos.fromJson(datos)];
+            if (datos.isNotEmpty) {
+              dniDatos = [DniDatos.fromJson(datos)];
+            }
 
             // Actualizar los campos de texto con los datos del JSON
             nombreController.text = datos['nombre'] ?? '';
             apellidoController.text = datos['apellido'] ?? '';
             telefonoController.text = datos['telefono'] ?? '';
+            dniController.text = datos['dni'] ?? '';
 
             // Deshabilitar edición si se encuentran datos
             _camposEditables = false;
@@ -77,9 +81,22 @@ class _DniScreenState extends State<DniScreen> {
           });
         } else {
           setState(() {
+            DniDatos nuevoDniDatos = DniDatos(
+              infracciones: [],
+              pkpersonaApp: 0,
+              dni: dniController.text, // Asignar el valor del dniController
+              apellido: '',
+
+              nombre: '', // Puedes asignar valores predeterminados o vacíos
+              telefono: '',
+
+              eliminado: 0,
+            );
+            dniDatos = [nuevoDniDatos];
+            print("DNI ENTRA ACA DALE PUTO $dniDatos");
             // Hacer los campos editables si no se encuentran datos
             _camposEditables = true;
-            _mostrarBotones = false; // Ocultar botones si no hay resultados
+            _mostrarBotones = false;
             _mostrarMensajeGuardado('NO SE ENCONTRO INFORMACIÓN');
           });
         }
@@ -337,8 +354,8 @@ class Infraccion {
 
 class DniDatos {
   final List<Infraccion> infracciones;
-  final int pkpersonaApp;
-  final int dni;
+  int pkpersonaApp;
+  String dni;
   final String apellido;
   final String nombre;
   final String telefono;
@@ -363,7 +380,7 @@ class DniDatos {
     return DniDatos(
       infracciones: infraccionesList,
       pkpersonaApp: json['pkpersona_app'] ?? 0,
-      dni: json['dni'] ?? 0,
+      dni: json['dni'] ?? '',
       apellido: json['apellido'] ?? '',
       nombre: json['nombre'] ?? '',
       telefono: json['telefono'] ?? '',
