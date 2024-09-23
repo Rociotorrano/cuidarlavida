@@ -117,11 +117,18 @@ class _ListadoScreenState extends State<ListadoScreen> {
     final datitosRealesDni =
         widget.dniDatos.map((item) => item.toJson()).toList();
 
-    pkpersona_app = (datitosRealesDni[0]['pkpersona_app'] ?? 0).toString();
-    pkmoto_app = (datitosRealesDni[0]['pkmoto_app'] ?? 0).toString();
-    latitud = (datitosRealesDni[0]['latitud'] ?? '')
-        .toString(); //poner la latitud y longitud del token
-    longitud = (datitosRealesDni[0]['longitud'] ?? '').toString();
+    pkpersona_app =
+        (datitosRealesDni.isNotEmpty ? datitosRealesDni[0]['pkpersona_app'] : 0)
+            .toString();
+    pkmoto_app =
+        (datitosRealesDni.isNotEmpty ? datitosRealesDni[0]['pkmoto_app'] : 0)
+            .toString();
+    latitud =
+        (datitosRealesDni.isNotEmpty ? datitosRealesDni[0]['latitud'] : '')
+            .toString(); //poner la latitud y longitud del token
+    longitud =
+        (datitosRealesDni.isNotEmpty ? datitosRealesDni[0]['longitud'] : '')
+            .toString();
 
     // Use the data passed from DniScreen
     apellido = widget.apellido;
@@ -167,16 +174,17 @@ class _ListadoScreenState extends State<ListadoScreen> {
         setState(() {
           // Primero, crea un mapa para contar las infracciones por tipo de control.
           Map<int, int> infraccionesCountMap = {};
+          if (widget.dniDatos.isNotEmpty) {
+            for (var infraccion in widget.dniDatos[0].infracciones) {
+              int tipoControl = infraccion.fktipo_control;
+              int cantidad = infraccion.cantidad;
 
-          for (var infraccion in widget.dniDatos[0].infracciones) {
-            int tipoControl = infraccion.fktipo_control;
-            int cantidad = infraccion.cantidad;
-
-            if (infraccionesCountMap.containsKey(tipoControl)) {
-              infraccionesCountMap[tipoControl] =
-                  (infraccionesCountMap[tipoControl] ?? 0) + cantidad;
-            } else {
-              infraccionesCountMap[tipoControl] = cantidad;
+              if (infraccionesCountMap.containsKey(tipoControl)) {
+                infraccionesCountMap[tipoControl] =
+                    (infraccionesCountMap[tipoControl] ?? 0) + cantidad;
+              } else {
+                infraccionesCountMap[tipoControl] = cantidad;
+              }
             }
           }
 
