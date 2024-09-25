@@ -97,7 +97,7 @@ class _ListadoScreenState extends State<ListadoScreen> {
   String pkcontrol_moto = '';
   String fktipo_control = '';
   String pkpersona_app = '';
-  String? pkmoto_app;
+  String pkmoto_app = '';
   String latitud = '';
   String longitud = '';
   String dni = '';
@@ -315,6 +315,23 @@ class _ListadoScreenState extends State<ListadoScreen> {
         print('No hay infracciones marcadas con "No" para guardar.');
         return;
       }
+
+      print('dni: $dni');
+      print('pkpersona_app: $pkpersona_app');
+      print('apellido: $apellido');
+      print('nombre: $nombre');
+      print('telefono: $telefono');
+      print('pkmoto_app: $pkmoto_app');
+      print('dominio: $dominio');
+      print('marca: $marca');
+      print('modelo: $modelo');
+      print('cilindrada: $cilindrada');
+      print(
+          'latitud: $latitud'); // Asegúrate de tener latitud y longitud definidos
+      print('longitud: $longitud');
+      print('itemsMarcadosNo: $itemsMarcadosNo');
+      print('pkcontrol_moto: $pkcontrol_moto');
+      print('infraccionesDatos: $infraccionesDatos');
 
       await cargarControlMoto(
           context,

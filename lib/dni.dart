@@ -54,7 +54,7 @@ class _DniScreenState extends State<DniScreen> {
       try {
         final dynamic resultado = await traerDni(dniController.text.trim());
         if (kDebugMode) {
-          print('Resultado de la solicitud asdasd: $resultado');
+          print('Resultado de la solicitud: $resultado');
         }
 
         if (resultado.isNotEmpty) {
