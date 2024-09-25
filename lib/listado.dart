@@ -30,7 +30,7 @@ class MyApp extends StatelessWidget {
         dni: '',
         nombre: '',
         apellido: '',
-        telefono: '',
+        telefono: 0,
         fktipoControl: '',
         cantidad: '',
         pkpersonaApp: '',
@@ -73,7 +73,7 @@ class ListadoScreen extends StatefulWidget {
   final String dni;
   final String nombre;
   final String apellido;
-  final String telefono;
+  final int? telefono;
   final String fktipoControl;
   final String cantidad;
   final String pkpersonaApp;
@@ -103,7 +103,7 @@ class _ListadoScreenState extends State<ListadoScreen> {
   String dni = '';
   String apellido = '';
   String nombre = '';
-  int telefono = 0;
+  int? telefono = 0;
   File? image;
   List<File> infraccionesDatos = [];
   List<Item> tipoControlesList = [];
@@ -132,12 +132,12 @@ class _ListadoScreenState extends State<ListadoScreen> {
             .toString();
     dni = (datitosRealesDni.isNotEmpty ? datitosRealesDni[0]['dni'] : '')
         .toString();
-    print("DNIIIIIIIIIII $dni");
+
     // Use the data passed from DniScreen
     apellido = widget.apellido;
     nombre = widget.nombre;
-    telefono = int.tryParse(widget.telefono) ?? 0;
-
+    telefono = widget.telefono;
+    print("DNIIIIIIIIIII $dni");
     traerControlesCasco();
   }
 
@@ -287,7 +287,7 @@ class _ListadoScreenState extends State<ListadoScreen> {
     String dominio = dominioController.text;
     String marca = marcaController.text;
     String modelo = modeloController.text;
-    int cilindrada = int.tryParse(cilindradaController.text) ?? 0;
+    String cilindrada = cilindradaController.text;
 
     String pkpersona_app = this.pkpersona_app;
     String dni = this.dni;
@@ -297,7 +297,7 @@ class _ListadoScreenState extends State<ListadoScreen> {
 
     String apellido = widget.apellido;
     String nombre = widget.nombre;
-    int telefono = int.tryParse(widget.telefono) ?? 0;
+    int? telefono = widget.telefono;
 
     List<String> tipoControles = [];
     try {
@@ -308,11 +308,6 @@ class _ListadoScreenState extends State<ListadoScreen> {
     }
 
     try {
-      // Upload the images first
-      // for (var image in infraccionesDatos) {
-      //   await cargarFotoControlMoto(pkcontrol_moto, image);
-      // }
-
       List<Item> itemsMarcadosNo =
           tipoControlesList.where((item) => item.isSelected == false).toList();
 

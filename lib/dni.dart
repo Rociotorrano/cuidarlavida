@@ -39,7 +39,6 @@ class _DniScreenState extends State<DniScreen> {
   List<DniDatos> dniDatos = [];
 
   Future<void> _consultarDni() async {
-    // Vaciar los campos antes de realizar la consulta
     setState(() {
       nombreController.text = '';
       apellidoController.text = '';
@@ -55,15 +54,15 @@ class _DniScreenState extends State<DniScreen> {
       try {
         final dynamic resultado = await traerDni(dniController.text.trim());
         if (kDebugMode) {
-          print('Resultado de la solicitud: $resultado');
+          print('Resultado de la solicitud asdasd: $resultado');
         }
 
-        // Procesar el resultado si no está vacío
         if (resultado.isNotEmpty) {
           setState(() {
-            // Asumimos que resultado es una lista con un único objeto JSON
-            final datos = resultado.first as Map<String,
-                dynamic>; // Asegúrate de que el primer ítem sea un Map
+            final datos = resultado.first as Map<String, dynamic>;
+            if (kDebugMode) {
+              print('aca se rompe: $datos');
+            }
             if (datos.isNotEmpty) {
               dniDatos = [DniDatos.fromJson(datos)];
             }
@@ -72,9 +71,9 @@ class _DniScreenState extends State<DniScreen> {
             nombreController.text = datos['nombre'] ?? '';
             apellidoController.text = datos['apellido'] ?? '';
             telefonoController.text = datos['telefono'] ?? '';
-            dniController.text = datos['dni'] ?? '';
 
-            // Deshabilitar edición si se encuentran datos
+            // dniController.text = datos['dni'] ?? '';
+
             _camposEditables = false;
             _mostrarBotones = true;
             _mostrarOpciones2 = true;
@@ -83,18 +82,14 @@ class _DniScreenState extends State<DniScreen> {
           setState(() {
             DniDatos nuevoDniDatos = DniDatos(
               infracciones: [],
-              pkpersonaApp: 0,
-              dni: dniController.text, // Asignar el valor del dniController
+              pkpersonaApp: '',
+              dni: dniController.text,
               apellido: '',
-
-              nombre: '', // Puedes asignar valores predeterminados o vacíos
+              nombre: '',
               telefono: '',
-
-              eliminado: 0,
+              eliminado: false,
             );
             dniDatos = [nuevoDniDatos];
-            print("DNI ENTRA ACA DALE PUTO $dniDatos");
-            // Hacer los campos editables si no se encuentran datos
             _camposEditables = true;
             _mostrarBotones = false;
             _mostrarMensajeGuardado('NO SE ENCONTRO INFORMACIÓN');
@@ -104,7 +99,6 @@ class _DniScreenState extends State<DniScreen> {
         if (kDebugMode) {
           print('Error en la solicitud : $e');
         }
-        // Maneja el error de acuerdo a tus necesidades
       }
     }
   }
@@ -196,6 +190,7 @@ class _DniScreenState extends State<DniScreen> {
       floatingActionButton: FloatingActionButton(
         onPressed: () {
           print("antes de mandar $dniDatos");
+          int? telefonoFinalito = int.tryParse(telefonoController.text);
           Navigator.push(
             context,
             MaterialPageRoute(
@@ -204,7 +199,7 @@ class _DniScreenState extends State<DniScreen> {
                 dni: dniController.text,
                 nombre: nombreController.text,
                 apellido: apellidoController.text,
-                telefono: telefonoController.text,
+                telefono: telefonoFinalito,
                 cantidad: '',
                 fktipoControl: '',
                 pkpersonaApp: '',
@@ -354,12 +349,12 @@ class Infraccion {
 
 class DniDatos {
   final List<Infraccion> infracciones;
-  int pkpersonaApp;
+  String pkpersonaApp;
   String dni;
   final String apellido;
   final String nombre;
-  final String telefono;
-  final int eliminado;
+  String telefono;
+  final bool eliminado;
 
   DniDatos({
     required this.infracciones,
@@ -379,12 +374,12 @@ class DniDatos {
 
     return DniDatos(
       infracciones: infraccionesList,
-      pkpersonaApp: json['pkpersona_app'] ?? 0,
-      dni: json['dni'] ?? '',
-      apellido: json['apellido'] ?? '',
-      nombre: json['nombre'] ?? '',
-      telefono: json['telefono'] ?? '',
-      eliminado: json['eliminado'] ?? 0,
+      pkpersonaApp: json['pkpersona_app'].toString(),
+      dni: json['dni'].toString(),
+      apellido: json['apellido'].toString(),
+      nombre: json['nombre'].toString(),
+      telefono: json['telefono'].toString(),
+      eliminado: json['eliminado'] == 1,
     );
   }
 
