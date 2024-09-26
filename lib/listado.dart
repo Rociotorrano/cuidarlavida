@@ -387,9 +387,10 @@ class _ListadoScreenState extends State<ListadoScreen> {
     final TextTheme texto = Theme.of(context).textTheme;
     final Size size = MediaQuery.of(context).size;
     return AppBar(
-      automaticallyImplyLeading: false,
+      automaticallyImplyLeading: true,
       backgroundColor: const Color(0xFF40A5DD),
       centerTitle: true,
+      iconTheme: IconThemeData(color: Colors.white),
       toolbarHeight: 150.0,
       title: Text(
         'LISTADO',

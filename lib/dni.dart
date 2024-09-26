@@ -277,14 +277,11 @@ class _DniScreenState extends State<DniScreen> {
             ),
             SizedBox(height: 20),
             if (_mostrarCampos) ...[
-              _buildTextField('APELLIDO', apellidoController,
-                  readOnly: !_camposEditables),
+              _buildTextField('APELLIDO', apellidoController),
               SizedBox(height: 20),
-              _buildTextField('NOMBRE', nombreController,
-                  readOnly: !_camposEditables),
+              _buildTextField('NOMBRE', nombreController),
               SizedBox(height: 20),
-              _buildTextField('TELEFONO', telefonoController,
-                  telefono: true, readOnly: !_camposEditables),
+              _buildTextField('TELEFONO', telefonoController)
             ],
             SizedBox(height: 20), // Agregamos un espacio para el botón flotante
           ],
@@ -301,31 +298,31 @@ class _DniScreenState extends State<DniScreen> {
         labelText: 'INGRESAR DNI',
         labelStyle: TextStyle(color: Colors.lightBlue),
         enabledBorder: UnderlineInputBorder(
-          borderSide: BorderSide(color: Colors.lightBlue),
+          borderSide: BorderSide(color: Colors.black),
         ),
         focusedBorder: UnderlineInputBorder(
-          borderSide: BorderSide(color: Colors.lightBlue),
+          borderSide: BorderSide(color: Colors.black),
         ),
       ),
     );
   }
 
   Widget _buildTextField(String label, TextEditingController controller,
-      {bool telefono = false, bool readOnly = false}) {
-    return TextField(
-      controller: controller,
-      keyboardType: telefono ? TextInputType.phone : TextInputType.text,
-      readOnly: readOnly,
-      decoration: InputDecoration(
-        labelText: label,
-        labelStyle: TextStyle(color: Colors.lightBlue),
-        enabledBorder: UnderlineInputBorder(
-          borderSide: BorderSide(color: Colors.lightBlue),
+      {bool telefono = false}) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text(label, style: TextStyle(color: Colors.lightBlue)),
+        TextField(
+          controller: controller,
+          keyboardType: telefono ? TextInputType.number : TextInputType.text,
+          decoration: InputDecoration(
+            border: UnderlineInputBorder(
+              borderSide: BorderSide(color: Colors.lightBlue),
+            ),
+          ),
         ),
-        focusedBorder: UnderlineInputBorder(
-          borderSide: BorderSide(color: Colors.lightBlue),
-        ),
-      ),
+      ],
     );
   }
 }
