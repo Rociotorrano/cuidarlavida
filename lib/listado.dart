@@ -111,6 +111,11 @@ class _ListadoScreenState extends State<ListadoScreen> {
   final TextEditingController marcaController = TextEditingController();
   final TextEditingController modeloController = TextEditingController();
   final TextEditingController cilindradaController = TextEditingController();
+  bool _dominioValido = false;
+  bool _camposRequeridos = false;
+  bool _marcaRequerida = false;
+  bool _modeloRequerido = false;
+  bool _cilindradaRequerida = false;
 
   @override
   void initState() {
@@ -154,13 +159,17 @@ class _ListadoScreenState extends State<ListadoScreen> {
           marcaController.text = resultado[0]["marca"] ?? "";
           modeloController.text = resultado[0]["modelo"] ?? "";
           cilindradaController.text = resultado[0]["cilindrada"] ?? "";
+          _camposRequeridos =
+              false; // No son requeridos si se encontró información
         });
       } else {
         setState(() {
           marcaController.clear();
           modeloController.clear();
           cilindradaController.clear();
-          _mostrarMensajeGuardado('No se encontró información');
+          _camposRequeridos = true; // Marcar campos como requeridos
+          _mostrarMensajeGuardado(
+              'No se encontró información, por favor ingrese los datos para continuar');
         });
       }
     } catch (e) {
@@ -375,6 +384,37 @@ class _ListadoScreenState extends State<ListadoScreen> {
     }
   }
 
+  void _onDominioChanged(String value) {
+    // Verifica si el dominio no está vacío
+    setState(() {
+      _dominioValido = value.trim().isNotEmpty;
+      _marcaRequerida = value.trim().isNotEmpty;
+      _modeloRequerido = value.trim().isNotEmpty;
+      _cilindradaRequerida = value.trim().isNotEmpty;
+      _camposRequeridos = value.trim().isNotEmpty;
+    });
+
+    // Borra la foto si existe
+    if (infraccionesDatos.isNotEmpty) {
+      infraccionesDatos.clear(); // Borra la lista de fotos
+      setState(() {
+        image = null; // O actualiza la variable de la foto si es necesario
+      });
+    }
+  }
+
+  // Método para verificar si los campos son válidos
+  void _verificarCampos() {
+    setState(() {
+      _marcaRequerida =
+          marcaController.text.trim().isEmpty && _camposRequeridos;
+      _modeloRequerido =
+          modeloController.text.trim().isEmpty && _camposRequeridos;
+      _cilindradaRequerida =
+          cilindradaController.text.trim().isEmpty && _camposRequeridos;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -386,6 +426,8 @@ class _ListadoScreenState extends State<ListadoScreen> {
   AppBar _buildAppBar() {
     final TextTheme texto = Theme.of(context).textTheme;
     final Size size = MediaQuery.of(context).size;
+    _dominioValido = dominioController.text.trim().isNotEmpty;
+    _camposRequeridos = dominioController.text.trim().isNotEmpty;
     return AppBar(
       automaticallyImplyLeading: true,
       backgroundColor: const Color(0xFF40A5DD),
@@ -503,12 +545,12 @@ class _ListadoScreenState extends State<ListadoScreen> {
             SizedBox(height: 16),
             _buildDominio(),
             SizedBox(height: 16),
-            _buildTextField('MARCA:', marcaController),
+            _buildTextFieldWithRequired('MARCA:', marcaController),
             SizedBox(height: 16),
-            _buildTextField('MODELO:', modeloController),
+            _buildTextFieldWithRequired('MODELO:', modeloController),
             SizedBox(height: 16),
-            _buildTextField('CILINDRADA:', cilindradaController,
-                isNumeric: true),
+            _buildTextFieldWithRequired('CILINDRADA:', cilindradaController,
+                isCilindrada: true),
           ],
         ),
       ),
@@ -516,45 +558,70 @@ class _ListadoScreenState extends State<ListadoScreen> {
   }
 
   Widget _buildDominio() {
-    return Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Expanded(
-          child: _buildTextField('DOMINIO:', dominioController),
+        Row(
+          children: <Widget>[
+            Expanded(
+              child: TextField(
+                controller: dominioController,
+                onChanged:
+                    _onDominioChanged, // Llama al método con el valor del dominio
+                decoration: InputDecoration(
+                  labelText: 'DOMINIO:',
+                  border: UnderlineInputBorder(
+                    borderSide: BorderSide(color: Colors.lightBlue),
+                  ),
+                ),
+              ),
+            ),
+            SizedBox(width: 8),
+            GestureDetector(
+              onTap: () async {
+                await _consultaDominio();
+              },
+              child: Container(
+                padding: EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Colors.blue,
+                ),
+                child: Icon(
+                  Icons.search,
+                  color: Colors.white,
+                  size: 24,
+                ),
+              ),
+            ),
+          ],
         ),
-        SizedBox(width: 8),
-        GestureDetector(
-          onTap: () async {
-            await _consultaDominio();
-          },
-          child: Container(
-            padding: EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: Colors.blue,
-            ),
-            child: Icon(
-              Icons.search,
-              color: Colors.white,
-              size: 24,
-            ),
+        if (!_dominioValido &
+            _camposRequeridos) // Mostrar mensaje si el dominio no es válido
+          Text(
+            '(*requerido)',
+            style: TextStyle(
+                color: Colors.red, fontSize: 12), // Tamaño más pequeño
           ),
-        ),
       ],
     );
   }
 
   Widget _buildTextField(String label, TextEditingController controller,
-      {bool isNumeric = false}) {
+      {bool isCilindrada = false, required bool required}) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Text(label),
+        Text(label, style: TextStyle(color: Colors.lightBlue)),
         TextField(
           controller: controller,
-          keyboardType: isNumeric ? TextInputType.number : TextInputType.text,
+          keyboardType: isCilindrada
+              ? TextInputType.phone // Cambiar a TextInputType.phone
+              : TextInputType.text,
           decoration: InputDecoration(
             border: UnderlineInputBorder(
-              borderSide: BorderSide(color: Colors.black),
+              borderSide:
+                  BorderSide(color: Colors.lightBlue), // Cambiar a celeste
             ),
           ),
         ),
@@ -588,11 +655,17 @@ class _ListadoScreenState extends State<ListadoScreen> {
             icon: Icon(
               Icons.photo,
               color: Colors
-                  .blue, // Asegúrate de que el color sea el mismo que el de la cámara
+                  .blue, // Asegúrate de que el color sea el mismo que el de la cmara
             ),
           ),
           Spacer(),
           ElevatedButton(
+            onPressed: _dominioValido &
+                    _camposRequeridos // Habilitar solo si el dominio es válido
+                ? () {
+                    _guardarDatos(); // Llama a la función para guardar los datos
+                  }
+                : null, // Deshabilitar si el dominio no es válido
             style: ButtonStyle(
               backgroundColor:
                   MaterialStateProperty.all(const Color(0xFF40A5DD)),
@@ -603,9 +676,6 @@ class _ListadoScreenState extends State<ListadoScreen> {
               ),
               minimumSize: MaterialStateProperty.all(const Size(150, 40)),
             ),
-            onPressed: () {
-              _guardarDatos();
-            },
             child: const Text(
               'GUARDAR',
               style: TextStyle(color: Colors.white),
@@ -613,6 +683,24 @@ class _ListadoScreenState extends State<ListadoScreen> {
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildTextFieldWithRequired(
+      String label, TextEditingController controller,
+      {bool isCilindrada = false}) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildTextField(label, controller,
+            isCilindrada: isCilindrada, required: _camposRequeridos),
+        if (_camposRequeridos) // Mostrar mensaje si el campo es requerido
+          Text(
+            '(*requerido)',
+            style: TextStyle(
+                color: Colors.red, fontSize: 12), // Tamaño más pequeño
+          ),
+      ],
     );
   }
 }

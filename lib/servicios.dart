@@ -1,3 +1,5 @@
+// ignore_for_file: use_build_context_synchronously
+
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 
@@ -9,24 +11,21 @@ Future<bool> handleLocationPermission(BuildContext context) async {
 
   serviceEnabled = await Geolocator.isLocationServiceEnabled();
   if (!serviceEnabled) {
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text(
-            'Location services are disabled. Please enable the services')));
     return false;
   }
   permission = await Geolocator.checkPermission();
   if (permission == LocationPermission.denied) {
     permission = await Geolocator.requestPermission();
     if (permission == LocationPermission.denied) {
-      ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Location permissions are denied')));
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('Se deniegan los permisos de ubicación')));
       return false;
     }
   }
   if (permission == LocationPermission.deniedForever) {
     ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
         content: Text(
-            'Location permissions are permanently denied, we cannot request permissions.')));
+            'Los permisos de ubicación se deniegan permanentemente, no podemos solicitar permisos.')));
     return false;
   }
   return true;

@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:cuidar_la_vida/guardado.dart';
 import 'package:cuidar_la_vida/listado.dart';
-import 'package:cuidar_la_vida/ojo.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
@@ -34,9 +33,11 @@ class _DniScreenState extends State<DniScreen> {
   bool _mostrarBotones = false;
   bool _mostrarCampos = true;
   bool _camposEditables = false;
+  bool _camposRequeridos = false;
   String? dni;
   String? pkpersona_app;
   List<DniDatos> dniDatos = [];
+  bool _dniValido = false; // Nueva variable para controlar la validez del DNI
 
   Future<void> _consultarDni() async {
     setState(() {
@@ -60,9 +61,7 @@ class _DniScreenState extends State<DniScreen> {
         if (resultado.isNotEmpty) {
           setState(() {
             final datos = resultado.first as Map<String, dynamic>;
-            if (kDebugMode) {
-              print('aca se rompe: $datos');
-            }
+            if (kDebugMode) {}
             if (datos.isNotEmpty) {
               dniDatos = [DniDatos.fromJson(datos)];
             }
@@ -77,6 +76,8 @@ class _DniScreenState extends State<DniScreen> {
             _camposEditables = false;
             _mostrarBotones = true;
             _mostrarOpciones2 = true;
+            _camposRequeridos =
+                false; // No son requeridos si se encontró información
           });
         } else {
           setState(() {
@@ -92,7 +93,9 @@ class _DniScreenState extends State<DniScreen> {
             dniDatos = [nuevoDniDatos];
             _camposEditables = true;
             _mostrarBotones = false;
-            _mostrarMensajeGuardado('NO SE ENCONTRO INFORMACIÓN');
+            _camposRequeridos = true; // Marcar campos como requeridos
+            _mostrarMensajeGuardado(
+                'No se encontró información, por favor ingrese los datos para continuar');
           });
         }
       } catch (e) {
@@ -116,6 +119,10 @@ class _DniScreenState extends State<DniScreen> {
   Widget build(BuildContext context) {
     final texto = Theme.of(context).textTheme;
     final size = MediaQuery.of(context).size;
+    // Actualizar la validez del DNI al construir el widget
+    _dniValido = dniController.text.trim().isNotEmpty;
+    _camposRequeridos = dniController.text.trim().isNotEmpty;
+
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
@@ -130,17 +137,6 @@ class _DniScreenState extends State<DniScreen> {
               : texto.headlineSmall!
                   .copyWith(color: Colors.white, fontWeight: FontWeight.bold),
         ),
-        leading: Builder(
-          builder: (BuildContext context) {
-            return IconButton(
-              icon: Icon(Icons.menu, color: Colors.white),
-              onPressed: () {
-                Scaffold.of(context)
-                    .openDrawer(); // Open the drawer using a Builder context
-              },
-            );
-          },
-        ),
         actions: [
           IconButton(
             onPressed: () {
@@ -151,62 +147,33 @@ class _DniScreenState extends State<DniScreen> {
           ),
         ],
       ),
-      drawer: Drawer(
-        child: ListView(
-          padding: EdgeInsets.zero,
-          children: <Widget>[
-            DrawerHeader(
-              decoration: BoxDecoration(
-                color: Colors.lightBlue,
-              ),
-              child: Image.asset(
-                'assets/LOGO_MUNI_2024_BLANCO.jpg',
-                fit: BoxFit.contain,
-              ),
-            ),
-            SizedBox(height: 30),
-            ListTile(
-              title: Text('Control de Multas'),
-              onTap: () {
+      body: _buildBody(),
+      floatingActionButton: FloatingActionButton(
+        onPressed: _dniValido &
+                _camposRequeridos // Habilitar solo si el DNI y campos requeries válido
+            ? () {
+                int? telefonoFinalito = int.tryParse(telefonoController
+                    .text); // Asegúrate de que el teléfono sea numérico
+                if (telefonoFinalito == null) {
+                  return; // Salir si el teléfono no es válido
+                }
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (context) => OjoScreen(
+                    builder: (context) => ListadoScreen(
                       dniDatos: dniDatos,
-                      pkpersona_app: pkpersona_app ??
-                          '', // Pasar la lista dniDatos a OjoScreen
+                      dni: dniController.text,
+                      nombre: nombreController.text,
+                      apellido: apellidoController.text,
+                      telefono: telefonoFinalito,
+                      cantidad: '',
+                      fktipoControl: '',
+                      pkpersonaApp: '',
                     ),
                   ),
-                ).then((_) {
-                  Navigator.pop(
-                      context); // Cerrar el drawer después de seleccionar la opción
-                });
-              },
-            ),
-          ],
-        ),
-      ),
-      body: _buildBody(),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          print("antes de mandar $dniDatos");
-          int? telefonoFinalito = int.tryParse(telefonoController.text);
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (context) => ListadoScreen(
-                dniDatos: dniDatos,
-                dni: dniController.text,
-                nombre: nombreController.text,
-                apellido: apellidoController.text,
-                telefono: telefonoFinalito,
-                cantidad: '',
-                fktipoControl: '',
-                pkpersonaApp: '',
-              ),
-            ),
-          );
-        },
+                );
+              }
+            : null, // Deshabilitar si el DNI no es válido
         backgroundColor: Color(0xFF40A5DD),
         child: Icon(
           Icons.add,
@@ -258,6 +225,11 @@ class _DniScreenState extends State<DniScreen> {
           children: <Widget>[
             SizedBox(height: 20),
             _buildDniField(),
+            if (!_dniValido) // Mostrar mensaje si el DNI no es válido
+              Text(
+                '(*requerido)',
+                style: TextStyle(color: Colors.red),
+              ),
             SizedBox(height: 20),
             ElevatedButton(
               onPressed: () {
@@ -277,11 +249,12 @@ class _DniScreenState extends State<DniScreen> {
             ),
             SizedBox(height: 20),
             if (_mostrarCampos) ...[
-              _buildTextField('APELLIDO', apellidoController),
+              _buildTextFieldWithRequired('APELLIDO', apellidoController),
               SizedBox(height: 20),
-              _buildTextField('NOMBRE', nombreController),
+              _buildTextFieldWithRequired('NOMBRE', nombreController),
               SizedBox(height: 20),
-              _buildTextField('TELEFONO', telefonoController)
+              _buildTextFieldWithRequired('TELEFONO', telefonoController,
+                  isTelefono: true),
             ],
             SizedBox(height: 20), // Agregamos un espacio para el botón flotante
           ],
@@ -298,30 +271,51 @@ class _DniScreenState extends State<DniScreen> {
         labelText: 'INGRESAR DNI',
         labelStyle: TextStyle(color: Colors.lightBlue),
         enabledBorder: UnderlineInputBorder(
-          borderSide: BorderSide(color: Colors.black),
+          borderSide: BorderSide(color: Colors.lightBlue),
         ),
         focusedBorder: UnderlineInputBorder(
-          borderSide: BorderSide(color: Colors.black),
+          borderSide: BorderSide(color: Colors.lightBlue),
         ),
       ),
     );
   }
 
   Widget _buildTextField(String label, TextEditingController controller,
-      {bool telefono = false}) {
+      {bool isTelefono = false, required bool required}) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Text(label, style: TextStyle(color: Colors.lightBlue)),
         TextField(
           controller: controller,
-          keyboardType: telefono ? TextInputType.number : TextInputType.text,
+          keyboardType: isTelefono
+              ? TextInputType.phone // Cambiar a TextInputType.phone
+              : TextInputType.text,
           decoration: InputDecoration(
             border: UnderlineInputBorder(
-              borderSide: BorderSide(color: Colors.lightBlue),
+              borderSide:
+                  BorderSide(color: Colors.lightBlue), // Cambiar a celeste
             ),
           ),
         ),
+      ],
+    );
+  }
+
+  Widget _buildTextFieldWithRequired(
+      String label, TextEditingController controller,
+      {bool isTelefono = false}) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildTextField(label, controller,
+            isTelefono: isTelefono, required: _camposRequeridos),
+        if (_camposRequeridos) // Mostrar mensaje si el campo es requerido
+          Text(
+            '(*requerido)',
+            style: TextStyle(
+                color: Colors.red, fontSize: 12), // Tamaño más pequeño
+          ),
       ],
     );
   }

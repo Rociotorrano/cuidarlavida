@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:cuidar_la_vida/guardado.dart';
 import 'package:flutter/material.dart';
 
 void main() => runApp(VerFotoListado(
@@ -30,30 +29,6 @@ class _VerFotoListadoState extends State<VerFotoListado> {
       appBar: AppBar(
         title: Text('Fotos'),
         backgroundColor: Colors.white,
-        actions: [
-          IconButton(
-            icon: Icon(Icons.cloud_upload_rounded, color: Colors.lightBlue),
-            onPressed: () async {
-              print('guardando fotos');
-              setState(() {
-                _isCargando =
-                    true; // Indicamos que comenzamos a cargar las fotos
-              });
-              for (var foto in widget.foto) {
-                await cargarFotoControlMoto(widget.pkcontrol_moto, foto);
-              }
-              setState(() {
-                _isCargando =
-                    false; // Indicamos que hemos terminado de cargar las fotos
-              });
-              if (!_isCargando) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text("GUARDADO EXITOSO")),
-                );
-              }
-            },
-          ),
-        ],
       ),
       body: Container(
         color: Colors.white,
