@@ -388,10 +388,9 @@ class _ListadoScreenState extends State<ListadoScreen> {
     // Verifica si el dominio no está vacío
     setState(() {
       _dominioValido = value.trim().isNotEmpty;
-      _marcaRequerida = value.trim().isNotEmpty;
-      _modeloRequerido = value.trim().isNotEmpty;
-      _cilindradaRequerida = value.trim().isNotEmpty;
-      _camposRequeridos = value.trim().isNotEmpty;
+      _marcaRequerida = false; // Reset to default
+      _modeloRequerido = false; // Reset to default
+      _cilindradaRequerida = false; // Reset to default
     });
 
     // Borra la foto si existe
@@ -542,13 +541,13 @@ class _ListadoScreenState extends State<ListadoScreen> {
                   fontWeight: FontWeight.bold,
                   color: Colors.lightBlue),
             ),
-            SizedBox(height: 16),
+            SizedBox(height: 20),
             _buildDominio(),
-            SizedBox(height: 16),
+            SizedBox(height: 20),
             _buildTextFieldWithRequired('MARCA:', marcaController),
-            SizedBox(height: 16),
+            SizedBox(height: 20),
             _buildTextFieldWithRequired('MODELO:', modeloController),
-            SizedBox(height: 16),
+            SizedBox(height: 20),
             _buildTextFieldWithRequired('CILINDRADA:', cilindradaController,
                 isCilindrada: true),
           ],
@@ -571,11 +570,16 @@ class _ListadoScreenState extends State<ListadoScreen> {
                 decoration: InputDecoration(
                   labelText: 'DOMINIO:',
                   border: UnderlineInputBorder(
-                    borderSide: BorderSide(color: Colors.lightBlue),
+                    borderSide: BorderSide(color: Colors.black),
                   ),
                 ),
               ),
             ),
+            if (!_dominioValido) // Mostrar mensaje si el DNI no es válido
+              Text(
+                '(*requerido)',
+                style: TextStyle(color: Colors.red),
+              ),
             SizedBox(width: 8),
             GestureDetector(
               onTap: () async {
@@ -596,7 +600,7 @@ class _ListadoScreenState extends State<ListadoScreen> {
             ),
           ],
         ),
-        if (!_dominioValido &
+        if (!_dominioValido &&
             _camposRequeridos) // Mostrar mensaje si el dominio no es válido
           Text(
             '(*requerido)',
@@ -612,7 +616,7 @@ class _ListadoScreenState extends State<ListadoScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Text(label, style: TextStyle(color: Colors.lightBlue)),
+        Text(label, style: TextStyle(color: Colors.black)),
         TextField(
           controller: controller,
           keyboardType: isCilindrada

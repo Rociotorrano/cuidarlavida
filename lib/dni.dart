@@ -106,6 +106,22 @@ class _DniScreenState extends State<DniScreen> {
     }
   }
 
+  void initState() {
+    super.initState();
+    apellidoController.addListener(() => _validarCampos());
+    nombreController.addListener(() => _validarCampos());
+    telefonoController.addListener(() => _validarCampos());
+  }
+
+  void _validarCampos() {
+    setState(() {
+      _camposRequeridos = dniController.text.trim().isEmpty ||
+          apellidoController.text.trim().isEmpty ||
+          nombreController.text.trim().isEmpty ||
+          telefonoController.text.trim().isEmpty;
+    });
+  }
+
   Future<void> _mostrarMensajeGuardado(String mensaje) async {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -149,7 +165,7 @@ class _DniScreenState extends State<DniScreen> {
       ),
       body: _buildBody(),
       floatingActionButton: FloatingActionButton(
-        onPressed: _dniValido &
+        onPressed: _dniValido &&
                 _camposRequeridos // Habilitar solo si el DNI y campos requeries válido
             ? () {
                 int? telefonoFinalito = int.tryParse(telefonoController
@@ -269,12 +285,12 @@ class _DniScreenState extends State<DniScreen> {
       keyboardType: TextInputType.number,
       decoration: InputDecoration(
         labelText: 'INGRESAR DNI',
-        labelStyle: TextStyle(color: Colors.lightBlue),
+        labelStyle: TextStyle(color: Colors.black),
         enabledBorder: UnderlineInputBorder(
-          borderSide: BorderSide(color: Colors.lightBlue),
+          borderSide: BorderSide(color: Colors.black),
         ),
         focusedBorder: UnderlineInputBorder(
-          borderSide: BorderSide(color: Colors.lightBlue),
+          borderSide: BorderSide(color: Colors.black),
         ),
       ),
     );
@@ -285,7 +301,7 @@ class _DniScreenState extends State<DniScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Text(label, style: TextStyle(color: Colors.lightBlue)),
+        Text(label, style: TextStyle(color: Colors.black)),
         TextField(
           controller: controller,
           keyboardType: isTelefono
