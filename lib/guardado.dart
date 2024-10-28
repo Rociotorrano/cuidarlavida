@@ -85,7 +85,8 @@ Future<List<Login>?> login(
 
   final hasPermission = await handleLocationPermission(context);
   if (!hasPermission) {
-    dialogAceptar(context, "No hay acceso al la ubicacion", 0);
+    dialogAceptar(context,
+        "No hay acceso a la ubicacion por favor habilite los servicios", 0);
 
     return null;
   }

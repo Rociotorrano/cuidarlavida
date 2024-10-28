@@ -17,15 +17,15 @@ Future<bool> handleLocationPermission(BuildContext context) async {
   if (permission == LocationPermission.denied) {
     permission = await Geolocator.requestPermission();
     if (permission == LocationPermission.denied) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('Se deniegan los permisos de ubicación')));
+      ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Se niegan los permisos de ubicación')));
       return false;
     }
   }
   if (permission == LocationPermission.deniedForever) {
     ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
         content: Text(
-            'Los permisos de ubicación se deniegan permanentemente, no podemos solicitar permisos.')));
+            'Los permisos de ubicación se niegan permanentemente, no podemos solicitar permisos.')));
     return false;
   }
   return true;
