@@ -53,6 +53,52 @@ Mensajes emergentes para errores y confirmaciones.
 
 
 
+
+
++-----------------+
+|   Pantalla DNI  |  <--- Usuario ingresa DNI
+|  (DniScreen)    |
++-----------------+
+         |
+         |---> Consulta backend con DNI (traerDni)
+         |
+         |--- Si datos encontrados:
+         |         - Muestra campos con datos (no editables)
+         |--- Si no hay datos:
+         |         - Campos vacíos editables para ingresar info
+         |
+         |--- Validación campos (nombre, apellido, teléfono)
+         |
+         V
++-----------------+
+| Botón Continuar  | -- solo habilitado si campos válidos
++-----------------+
+         |
+         V
++-----------------------+
+| Pantalla Listado Multas|
+| (OjoScreen)           |
++-----------------------+
+         |
+         |---> Consulta backend con pkpersona_app (traerControles)
+         |
+         |---> Lista las multas/controles (tipo, fecha, persona)
+         |
+         |---> Usuario selecciona multa
+         |
+         V
++-----------------------+
+| Pantalla Fotos         |
+| (VerFotoListado)       |
++-----------------------+
+         |
+         |---> Muestra fotos asociadas a la multa
+         |---> Permite ver foto en grande y eliminar fotos
+         |
+         V
+        FIN / retorno a Listado Multas
+
+
 ## Getting Started
 
 This project is a starting point for a Flutter application.
