@@ -117,8 +117,28 @@ class _ListadoScreenState extends State<ListadoScreen> {
   bool _modeloRequerido = false;
   bool _cilindradaRequerida = false;
 
-  String _selectedTipoVehiculo = 'MOTO';
-  final List<String> _tiposVehiculo = ['AUTO', 'MOTO'];
+  String _selectedTipoVehiculo = '';
+  List<dynamic> _tiposVehiculoList = [];
+  int pktipo_vehiculo = 0;
+
+  Future<void> _traerTiposVehiculos() async {
+    try {
+      final List<dynamic> resultado = await traerTiposVehiculos();
+      if (mounted) {
+        setState(() {
+          _tiposVehiculoList = resultado;
+          // Selecciona el primer elemento por defecto si la lista no está vacía
+          if (_tiposVehiculoList.isNotEmpty) {
+            _selectedTipoVehiculo = _tiposVehiculoList[0]['tipo_vehiculo'];
+            pktipo_vehiculo = _tiposVehiculoList[0]['pktipo_vehiculo'];
+          }
+        });
+      }
+    } catch (e) {
+      print('Error al traer los tipos de vehículos: $e');
+      _mostrarMensajeGuardado('Error al cargar tipos de vehículos');
+    }
+  }
 
   @override
   void initState() {
@@ -140,6 +160,7 @@ class _ListadoScreenState extends State<ListadoScreen> {
             .toString();
     dni = (datitosRealesDni.isNotEmpty ? datitosRealesDni[0]['dni'] : '')
         .toString();
+    _traerTiposVehiculos();
 
     // Use the data passed from DniScreen
     apellido = widget.apellido;
@@ -335,6 +356,7 @@ class _ListadoScreenState extends State<ListadoScreen> {
       print('telefono: $telefono');
       print('pkmoto_app: $pkmoto_app');
       print('dominio: $dominio');
+      print('pktipo_vehiculo: $pktipo_vehiculo');
       print('marca: $marca');
       print('modelo: $modelo');
       print('cilindrada: $cilindrada');
@@ -353,6 +375,7 @@ class _ListadoScreenState extends State<ListadoScreen> {
           nombre,
           telefono,
           pkmoto_app!,
+          pktipo_vehiculo,
           dominio,
           marca,
           modelo,
@@ -552,9 +575,15 @@ class _ListadoScreenState extends State<ListadoScreen> {
             _buildTextFieldWithRequired('MARCA:', marcaController),
             SizedBox(height: 20),
             _buildTextFieldWithRequired('MODELO:', modeloController),
-            if (_selectedTipoVehiculo == 'MOTO') SizedBox(height: 20),
-            _buildTextFieldWithRequired('CILINDRADA:', cilindradaController,
-                isCilindrada: true),
+            if (_selectedTipoVehiculo == 'MOTO')
+              Column(
+                children: [
+                  SizedBox(height: 20),
+                  _buildTextFieldWithRequired(
+                      'CILINDRADA:', cilindradaController,
+                      isCilindrada: true),
+                ],
+              ),
             SizedBox(height: 20),
           ],
         ),
@@ -575,8 +604,8 @@ class _ListadoScreenState extends State<ListadoScreen> {
             color: Colors.black54,
           ),
         ),
-        SizedBox(width: 20),
         DropdownButtonFormField<String>(
+          // Usamos la variable de estado para el valor actual
           value: _selectedTipoVehiculo,
           decoration: InputDecoration(
             border: OutlineInputBorder(
@@ -586,15 +615,23 @@ class _ListadoScreenState extends State<ListadoScreen> {
             filled: true,
             fillColor: Colors.white,
           ),
-          items: _tiposVehiculo.map((String value) {
+          // Mapeamos la lista de datos del backend a DropdownMenuItem
+          items: _tiposVehiculoList.map((item) {
             return DropdownMenuItem<String>(
-              value: value,
-              child: Text(value),
+              value: item['tipo_vehiculo'],
+              child: Text(item['tipo_vehiculo']),
             );
           }).toList(),
           onChanged: (String? newValue) {
             setState(() {
               _selectedTipoVehiculo = newValue!;
+              // Buscamos el objeto completo para obtener el ID
+              final selectedItem = _tiposVehiculoList.firstWhere(
+                  (item) => item['tipo_vehiculo'] == newValue,
+                  orElse: () => null);
+              if (selectedItem != null) {
+                pktipo_vehiculo = selectedItem['pktipo_vehiculo'];
+              }
             });
           },
         ),
