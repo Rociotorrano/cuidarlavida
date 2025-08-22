@@ -27,9 +27,9 @@ class Login extends StatelessWidget {
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         theme: ThemeData(
-          primaryColor: const Color(0xFF40A5DD),
-          colorScheme: ColorScheme.fromSwatch()
-              .copyWith(secondary: const Color(0xFF40A5DD)),
+          primaryColor: Colors.white,
+          colorScheme:
+              ColorScheme.fromSwatch().copyWith(secondary: Colors.white),
         ),
         home: const LoginPage(),
       ),
@@ -105,7 +105,7 @@ class _LoginPageState extends State<LoginPage> {
     final size = MediaQuery.of(context).size;
     print('${size.height} ${size.width}');
     return Scaffold(
-      backgroundColor: const Color(0xFF40A5DD),
+      backgroundColor: Colors.white,
       appBar: null,
       body: Stack(
         children: [
@@ -118,7 +118,7 @@ class _LoginPageState extends State<LoginPage> {
                   margin: const EdgeInsets.only(top: 60.0),
                   height: MediaQuery.of(context).size.height * 0.20,
                   child: Image.asset(
-                    'assets/LOGO_MUNI_2024_BLANCO.jpg',
+                    'assets/LOGO_MUNI_2024_COLOR.jpg',
                     fit: BoxFit.contain,
                   ),
                 ),
@@ -129,11 +129,11 @@ class _LoginPageState extends State<LoginPage> {
                     style: size.width >= 550
                         ? texto.headlineLarge!.copyWith(
                             fontSize: 40,
-                            color: Colors.white,
+                            color: Colors.lightBlue,
                             fontWeight: FontWeight.bold)
                         : texto.headlineSmall!.copyWith(
                             fontSize: 45,
-                            color: Colors.white,
+                            color: Colors.lightBlue,
                             fontWeight: FontWeight.bold),
                   ),
               ],
@@ -150,6 +150,10 @@ class _LoginPageState extends State<LoginPage> {
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(50),
+                      border: Border.all(
+                        color: Colors.lightBlue,
+                        width: 2.0,
+                      ),
                     ),
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                     height: 45,
@@ -177,6 +181,10 @@ class _LoginPageState extends State<LoginPage> {
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(50),
+                      border: Border.all(
+                        color: Colors.lightBlue,
+                        width: 2.0,
+                      ),
                     ),
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                     height: 45,
@@ -202,7 +210,7 @@ class _LoginPageState extends State<LoginPage> {
                             mostrarContrasena
                                 ? Icons.visibility
                                 : Icons.visibility_off,
-                            color: Colors.grey,
+                            color: Colors.lightBlue,
                           ),
                           onPressed: () {
                             setState(() {

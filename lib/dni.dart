@@ -142,16 +142,16 @@ class _DniScreenState extends State<DniScreen> {
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        backgroundColor: const Color(0xFF40A5DD),
+        backgroundColor: Colors.white,
         centerTitle: true,
-        toolbarHeight: 150.0,
+        toolbarHeight: 90.0,
         title: Text(
           'DATOS',
           style: size.width >= 400
               ? texto.headlineLarge!
-                  .copyWith(color: Colors.white, fontWeight: FontWeight.bold)
+                  .copyWith(color: Colors.blue, fontWeight: FontWeight.bold)
               : texto.headlineSmall!
-                  .copyWith(color: Colors.white, fontWeight: FontWeight.bold),
+                  .copyWith(color: Colors.blue, fontWeight: FontWeight.bold),
         ),
         actions: [
           IconButton(
@@ -159,7 +159,7 @@ class _DniScreenState extends State<DniScreen> {
               _confirmarSalida();
             },
             icon: Icon(Icons.logout),
-            color: Colors.white,
+            color: Colors.blue,
           ),
         ],
       ),

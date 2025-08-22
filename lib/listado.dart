@@ -117,6 +117,9 @@ class _ListadoScreenState extends State<ListadoScreen> {
   bool _modeloRequerido = false;
   bool _cilindradaRequerida = false;
 
+  String _selectedTipoVehiculo = 'MOTO';
+  final List<String> _tiposVehiculo = ['AUTO', 'MOTO'];
+
   @override
   void initState() {
     super.initState();
@@ -429,17 +432,17 @@ class _ListadoScreenState extends State<ListadoScreen> {
     _camposRequeridos = dominioController.text.trim().isNotEmpty;
     return AppBar(
       automaticallyImplyLeading: true,
-      backgroundColor: const Color(0xFF40A5DD),
+      backgroundColor: Colors.white,
       centerTitle: true,
-      iconTheme: IconThemeData(color: Colors.white),
-      toolbarHeight: 150.0,
+      iconTheme: IconThemeData(color: Colors.blue),
+      toolbarHeight: 90.0,
       title: Text(
         'LISTADO',
         style: size.width >= 400
             ? texto.headlineLarge!
-                .copyWith(color: Colors.white, fontWeight: FontWeight.bold)
+                .copyWith(color: Colors.blue, fontWeight: FontWeight.bold)
             : texto.headlineSmall!
-                .copyWith(color: Colors.white, fontWeight: FontWeight.bold),
+                .copyWith(color: Colors.blue, fontWeight: FontWeight.bold),
       ),
     );
   }
@@ -535,24 +538,67 @@ class _ListadoScreenState extends State<ListadoScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Text(
-              'DATOS DE LA MOTO',
+              'DATOS DEL VEHÍCULO',
               style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
                   color: Colors.lightBlue),
             ),
+            SizedBox(width: 10),
+            _buildTipoVehiculoDropdown(),
             SizedBox(height: 20),
             _buildDominio(),
             SizedBox(height: 20),
             _buildTextFieldWithRequired('MARCA:', marcaController),
             SizedBox(height: 20),
             _buildTextFieldWithRequired('MODELO:', modeloController),
-            SizedBox(height: 20),
+            if (_selectedTipoVehiculo == 'MOTO') SizedBox(height: 20),
             _buildTextFieldWithRequired('CILINDRADA:', cilindradaController,
                 isCilindrada: true),
+            SizedBox(height: 20),
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildTipoVehiculoDropdown() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(width: 20),
+        Text(
+          'TIPO DE VEHÍCULO:',
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+            color: Colors.black54,
+          ),
+        ),
+        SizedBox(width: 20),
+        DropdownButtonFormField<String>(
+          value: _selectedTipoVehiculo,
+          decoration: InputDecoration(
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10.0),
+              borderSide: BorderSide(color: Colors.blue),
+            ),
+            filled: true,
+            fillColor: Colors.white,
+          ),
+          items: _tiposVehiculo.map((String value) {
+            return DropdownMenuItem<String>(
+              value: value,
+              child: Text(value),
+            );
+          }).toList(),
+          onChanged: (String? newValue) {
+            setState(() {
+              _selectedTipoVehiculo = newValue!;
+            });
+          },
+        ),
+      ],
     );
   }
 
