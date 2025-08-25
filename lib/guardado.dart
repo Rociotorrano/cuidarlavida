@@ -412,6 +412,12 @@ Future<void> cargarControlMoto(
       ..fields["tipoControles"] = jsonEncode(tipoControlesJson)
       ..files;
 
+    for (var image in imagePath) {
+      request.files.add(await http.MultipartFile.fromPath(
+        'imagePath', // este nombre debe coincidir con el backend
+        image.path,
+      ));
+    }
     var response = await request.send();
 
     if (response.statusCode == 200) {

@@ -322,7 +322,7 @@ class _ListadoScreenState extends State<ListadoScreen> {
     String modelo = modeloController.text;
     String cilindrada = cilindradaController.text;
 
-    String pkpersona_app = this.pkpersona_app;
+    String? pkpersona_app = this.pkpersona_app;
     String dni = this.dni;
     String? pkmoto_app = this.pkmoto_app;
     String pkcontrol_moto = this.pkcontrol_moto;
@@ -337,7 +337,7 @@ class _ListadoScreenState extends State<ListadoScreen> {
       final controlList = tipoControles;
       tipoControles = controlList.map((control) => control.toString()).toList();
     } catch (e) {
-      print('Error fetching tipoControles: $e');
+      print('Error  tipoControles: $e');
     }
 
     try {
@@ -370,11 +370,11 @@ class _ListadoScreenState extends State<ListadoScreen> {
       await cargarControlMoto(
           context,
           dni,
-          pkpersona_app,
+          pkpersona_app!,
           apellido,
           nombre,
           telefono,
-          pkmoto_app!,
+          pkmoto_app,
           pktipo_vehiculo,
           dominio,
           marca,
@@ -575,13 +575,15 @@ class _ListadoScreenState extends State<ListadoScreen> {
             _buildTextFieldWithRequired('MARCA:', marcaController),
             SizedBox(height: 20),
             _buildTextFieldWithRequired('MODELO:', modeloController),
-            if (_selectedTipoVehiculo == 'MOTO')
+            if (pktipo_vehiculo == 1)
               Column(
                 children: [
                   SizedBox(height: 20),
                   _buildTextFieldWithRequired(
-                      'CILINDRADA:', cilindradaController,
-                      isCilindrada: true),
+                    'CILINDRADA:',
+                    cilindradaController,
+                    isCilindrada: true,
+                  ),
                 ],
               ),
             SizedBox(height: 20),
@@ -596,42 +598,19 @@ class _ListadoScreenState extends State<ListadoScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SizedBox(width: 20),
-        Text(
-          'TIPO DE VEHÍCULO:',
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
-            color: Colors.black54,
-          ),
-        ),
-        DropdownButtonFormField<String>(
-          // Usamos la variable de estado para el valor actual
-          value: _selectedTipoVehiculo,
-          decoration: InputDecoration(
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10.0),
-              borderSide: BorderSide(color: Colors.blue),
-            ),
-            filled: true,
-            fillColor: Colors.white,
-          ),
-          // Mapeamos la lista de datos del backend a DropdownMenuItem
-          items: _tiposVehiculoList.map((item) {
-            return DropdownMenuItem<String>(
-              value: item['tipo_vehiculo'],
-              child: Text(item['tipo_vehiculo']),
+        DropdownButtonFormField<int>(
+          decoration: InputDecoration(labelText: "Tipo de Vehículo"),
+          value: pktipo_vehiculo,
+          items: _tiposVehiculoList.map((tipo) {
+            return DropdownMenuItem<int>(
+              value: tipo['pktipo_vehiculo'], // usás el ID
+              child: Text(tipo['tipo_vehiculo']), // mostrás la descripción
             );
           }).toList(),
-          onChanged: (String? newValue) {
+          onChanged: (value) {
             setState(() {
-              _selectedTipoVehiculo = newValue!;
-              // Buscamos el objeto completo para obtener el ID
-              final selectedItem = _tiposVehiculoList.firstWhere(
-                  (item) => item['tipo_vehiculo'] == newValue,
-                  orElse: () => null);
-              if (selectedItem != null) {
-                pktipo_vehiculo = selectedItem['pktipo_vehiculo'];
-              }
+              pktipo_vehiculo = value!;
+              cilindradaController.clear();
             });
           },
         ),
