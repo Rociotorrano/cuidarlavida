@@ -378,7 +378,7 @@ class _ListadoScreenState extends State<ListadoScreen> {
       String apellido = widget.apellido;
       String nombre = widget.nombre;
       String fklocalidad = widget.fklocalidad;
-      String fkcalle = widget.fktipoControl;
+      String fkcalle = widget.fkcalle;
       int? numero = widget.numero;
       String piso = widget.piso;
       String dpto = widget.dpto;
