@@ -30,10 +30,15 @@ class MyApp extends StatelessWidget {
         dni: '',
         nombre: '',
         apellido: '',
+        fklocalidad: '',
+        fkcalle: '',
+        numero: 0,
+        piso: '',
+        dpto: '',
         telefono: 0,
         fktipoControl: '',
         cantidad: '',
-        pkpersonaApp: '',
+        pktipo_control: '',
       ),
     );
   }
@@ -41,20 +46,20 @@ class MyApp extends StatelessWidget {
 
 class ListadoData extends ChangeNotifier {
   File? _foto;
-  String _pkpersona_app = '';
+  String pktipo_control = '';
   String _pkmoto_app = '';
   String _latitud = '';
   String _longitud = '';
 
   File? get foto => _foto;
-  String get pkpersona_app => _pkpersona_app;
+
   String get pkmoto_app => _pkmoto_app;
   String get latitud => _latitud;
   String get longitud => _longitud;
 
-  void setDatos(String pkpersona_app, String pkmoto_app, String latitud,
+  void setDatos(String pktipo_control, String pkmoto_app, String latitud,
       String longitud, String foto) {
-    _pkpersona_app = pkpersona_app;
+    pktipo_control = pktipo_control;
     _pkmoto_app = pkmoto_app;
     _latitud = latitud;
     _longitud = longitud;
@@ -73,20 +78,31 @@ class ListadoScreen extends StatefulWidget {
   final String dni;
   final String nombre;
   final String apellido;
+
+  final String fklocalidad;
+  final String fkcalle;
+  final int? numero;
+  final String piso;
+  final String dpto;
   final int? telefono;
   final String fktipoControl;
   final String cantidad;
-  final String pkpersonaApp;
+  final String pktipo_control;
 
   ListadoScreen({
     required this.dniDatos,
     required this.dni,
     required this.nombre,
     required this.apellido,
+    required this.fklocalidad,
+    required this.fkcalle,
+    required this.numero,
+    required this.piso,
+    required this.dpto,
     required this.telefono,
     required this.cantidad,
     required this.fktipoControl,
-    required this.pkpersonaApp,
+    required this.pktipo_control,
   });
 
   @override
@@ -96,14 +112,21 @@ class ListadoScreen extends StatefulWidget {
 class _ListadoScreenState extends State<ListadoScreen> {
   String pkcontrol_moto = '';
   String fktipo_control = '';
-  String pkpersona_app = '';
-  String pkmoto_app = '';
+
   String latitud = '';
   String longitud = '';
   String dni = '';
+  String pktipo_control = '';
   String apellido = '';
   String nombre = '';
+  String fklocalidad = '';
+  String fkcalle = '';
+  int? numero = 0;
+  String piso = '';
+  String dpto = '';
   int? telefono = 0;
+  String pkmoto_app = '';
+
   File? image;
   List<File> infraccionesDatos = [];
   List<Item> tipoControlesList = [];
@@ -146,9 +169,10 @@ class _ListadoScreenState extends State<ListadoScreen> {
     final datitosRealesDni =
         widget.dniDatos.map((item) => item.toJson()).toList();
 
-    pkpersona_app =
-        (datitosRealesDni.isNotEmpty ? datitosRealesDni[0]['pkpersona_app'] : 0)
-            .toString();
+    pktipo_control = (datitosRealesDni.isNotEmpty
+            ? datitosRealesDni[0]['pktipo_control']
+            : 0)
+        .toString();
     pkmoto_app =
         (datitosRealesDni.isNotEmpty ? datitosRealesDni[0]['pkmoto_app'] : 0)
             .toString();
@@ -165,7 +189,14 @@ class _ListadoScreenState extends State<ListadoScreen> {
     // Use the data passed from DniScreen
     apellido = widget.apellido;
     nombre = widget.nombre;
+    fklocalidad = widget.fklocalidad;
+    fkcalle = widget.fkcalle;
+    numero = widget.numero;
+    piso = widget.piso;
+    dpto = widget.dpto;
     telefono = widget.telefono;
+    fktipo_control = widget.fktipoControl;
+
     print("DNIIIIIIIIIII $dni");
     traerControlesCasco();
   }
@@ -203,6 +234,8 @@ class _ListadoScreenState extends State<ListadoScreen> {
 
   Future<void> traerControlesCasco() async {
     try {
+      // Define pkpersona_app with the correct value before using it
+      final String pkpersona_app = dni; // or assign the appropriate value
       final List<dynamic> resultado = await traerTipoControles();
       print('Resultado de la consulta: $resultado');
 
@@ -284,16 +317,16 @@ class _ListadoScreenState extends State<ListadoScreen> {
     }
 
     // Filter items where `infracciones == 0` (which means "No" is selected)
-    List<Item> itemsMarcadosNo =
+    List<Item> itemsMarcadosSi =
         tipoControlesList.where((item) => item.infracciones == 0).toList();
 
-    if (itemsMarcadosNo.isEmpty) {
+    if (itemsMarcadosSi.isEmpty) {
       print('No hay infracciones marcadas con "No" para guardar.');
       return;
     }
 
     // Proceed to save only the items marked with "No"
-    for (var item in itemsMarcadosNo) {
+    for (var item in itemsMarcadosSi) {
       try {
         // Here you could call the save function
         print('Tipo de control guardado para: ${item.name}');
@@ -304,88 +337,103 @@ class _ListadoScreenState extends State<ListadoScreen> {
   }
 
   Future<void> _guardarDatos() async {
-    if (infraccionesDatos.isEmpty) {
-      if (mounted) {
-        _mostrarMensaje("Por favor, primero tome una foto antes de guardar");
-      }
-      return;
-    }
-
-    print('INTENTANDO GUARDAR LOS DATOS');
-    print('INFRACCIONESDATOS: $infraccionesDatos');
-    print('INFRACCIONESDATOS: $this.pkpersona_app');
-    print('INFRACCIONESDATOS: $this.dni');
-    print('INFRACCIONESDATOS: $this.pkcontrol_moto');
-
-    String dominio = dominioController.text;
-    String marca = marcaController.text;
-    String modelo = modeloController.text;
-    String cilindrada = cilindradaController.text;
-
-    String? pkpersona_app = this.pkpersona_app;
-    String dni = this.dni;
-    String? pkmoto_app = this.pkmoto_app;
-    String pkcontrol_moto = this.pkcontrol_moto;
-    String fktipo_control = this.fktipo_control;
-
-    String apellido = widget.apellido;
-    String nombre = widget.nombre;
-    int? telefono = widget.telefono;
-
-    List<String> tipoControles = [];
     try {
-      final controlList = tipoControles;
-      tipoControles = controlList.map((control) => control.toString()).toList();
-    } catch (e) {
-      print('Error  tipoControles: $e');
-    }
-
-    try {
-      List<Item> itemsMarcadosNo =
-          tipoControlesList.where((item) => item.isSelected == false).toList();
-
-      if (itemsMarcadosNo.isEmpty) {
-        print('No hay infracciones marcadas con "No" para guardar.');
+      if (infraccionesDatos.isEmpty) {
+        if (mounted) {
+          _mostrarMensaje("Por favor, primero tome una foto antes de guardar");
+        }
         return;
       }
 
+      List<Item> itemsMarcadosSi =
+          tipoControlesList.where((item) => item.isSelected == false).toList();
+
+      if (itemsMarcadosSi.isEmpty) {
+        print('No hay infracciones marcadas con "Si" para guardar.');
+        _mostrarMensaje(
+            "Por favor, marque una o más infracciones antes de guardar.");
+        return;
+      }
+
+      final tipoControlesJson =
+          itemsMarcadosSi.map((item) => item.toJson()).toList();
+
+      print('INTENTANDO GUARDAR LOS DATOS');
+      print('INFRACCIONESDATOS: $infraccionesDatos');
+      print('INFRACCIONESDATOS: $this.pktipo_control');
+      print('INFRACCIONESDATOS: $this.dni');
+      print('INFRACCIONESDATOS: $this.pkcontrol_moto');
+
+      String dominio = dominioController.text;
+      String marca = marcaController.text;
+      String modelo = modeloController.text;
+      String cilindrada = cilindradaController.text;
+
+      String dni = this.dni;
+      String? pktipo_control = this.pktipo_control;
+      String? pkmoto_app = this.pkmoto_app;
+      String pkcontrol_moto = this.pkcontrol_moto;
+      String fktipo_control = this.fktipo_control;
+
+      String apellido = widget.apellido;
+      String nombre = widget.nombre;
+      String fklocalidad = widget.fklocalidad;
+      String fkcalle = widget.fktipoControl;
+      int? numero = widget.numero;
+      String piso = widget.piso;
+      String dpto = widget.dpto;
+      int? telefono = widget.telefono;
+
       print('dni: $dni');
-      print('pkpersona_app: $pkpersona_app');
+      print('pktipo_control: $pktipo_control');
+
       print('apellido: $apellido');
       print('nombre: $nombre');
+      print('fklocalidad: $fklocalidad');
+      print('fkcalle: $fkcalle');
+      print('numero: $numero');
+      print('piso: $piso');
+      print('dpto: $dpto');
+
       print('telefono: $telefono');
+
       print('pkmoto_app: $pkmoto_app');
       print('dominio: $dominio');
       print('pktipo_vehiculo: $pktipo_vehiculo');
       print('marca: $marca');
       print('modelo: $modelo');
       print('cilindrada: $cilindrada');
-      print(
-          'latitud: $latitud'); // Asegúrate de tener latitud y longitud definidos
+      print('latitud: $latitud');
       print('longitud: $longitud');
-      print('itemsMarcadosNo: $itemsMarcadosNo');
+      print('itemsMarcadosSi: $itemsMarcadosSi');
       print('pkcontrol_moto: $pkcontrol_moto');
       print('infraccionesDatos: $infraccionesDatos');
 
       await cargarControlMoto(
-          context,
-          dni,
-          pkpersona_app!,
-          apellido,
-          nombre,
-          telefono,
-          pkmoto_app,
-          pktipo_vehiculo,
-          dominio,
-          marca,
-          modelo,
-          cilindrada,
-          latitud,
-          longitud,
-          1,
-          itemsMarcadosNo,
-          pkcontrol_moto,
-          infraccionesDatos);
+        context,
+        dni,
+        pktipo_control,
+        apellido,
+        nombre,
+        fklocalidad,
+        fkcalle,
+        numero,
+        piso,
+        dpto,
+        telefono,
+        pkmoto_app,
+        pktipo_vehiculo,
+        dominio,
+        marca,
+        modelo,
+        cilindrada,
+        latitud,
+        longitud,
+        1,
+        itemsMarcadosSi,
+        pkcontrol_moto,
+        infraccionesDatos,
+      );
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -500,8 +548,8 @@ class _ListadoScreenState extends State<ListadoScreen> {
           trailing: Row(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              _buildRadioButton(item, 'Sí', true),
-              _buildRadioButton(item, 'No', false),
+              _buildRadioButton(item, 'Sí', false),
+              _buildRadioButton(item, 'No', true),
               SizedBox(width: 2),
               _buildCircleIndicator(item),
             ],

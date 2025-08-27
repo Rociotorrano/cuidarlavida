@@ -1,3 +1,4 @@
+import 'dart:ffi';
 import 'dart:io';
 
 import 'package:cuidar_la_vida/guardado.dart';
@@ -28,30 +29,57 @@ class _DniScreenState extends State<DniScreen> {
   final TextEditingController dniController = TextEditingController();
   final TextEditingController nombreController = TextEditingController();
   final TextEditingController apellidoController = TextEditingController();
+  final TextEditingController numeroController = TextEditingController();
+  final TextEditingController pisoController = TextEditingController();
+  final TextEditingController dptoController = TextEditingController();
   final TextEditingController telefonoController = TextEditingController();
+
   bool _mostrarOpciones2 = true;
   bool _mostrarBotones = false;
   bool _mostrarCampos = true;
   bool _camposEditables = false;
   bool _camposRequeridos = false;
   String? dni;
-  String? pkpersona_app;
+  String? pktipo_control;
   List<DniDatos> dniDatos = [];
-  bool _dniValido = false; // Nueva variable para controlar la validez del DNI
+  bool _dniValido = false;
+
+  List<Map<String, dynamic>> localidades = [];
+  List<Map<String, dynamic>> calles = [];
+  String? selectedLocalidadId;
+  String? selectedCalleId;
+  String? fklocalidad;
+  String? fkcalle;
+
+  Future<void> _cargarLocalidades() async {
+    localidades = await traerLocalidad('');
+    localidades.forEach((localidad) => print(localidad));
+    setState(() {});
+  }
+
+  Future<void> _cargarCalles(String fklocalidad) async {
+    final nuevasCalles = await traerCalle(fklocalidad);
+    setState(() {
+      calles = nuevasCalles;
+      selectedCalleId = null;
+    });
+  }
 
   Future<void> _consultarDni() async {
     setState(() {
       nombreController.text = '';
       apellidoController.text = '';
+      numeroController.text = '';
+      pisoController.text = '';
+      dptoController.text = '';
       telefonoController.text = '';
-
-      _camposEditables = false; // Por defecto los campos no son editables
-      _mostrarOpciones2 = false; // Ocultar opciones hasta obtener resultados
-      _mostrarBotones = false; // Ocultar botones hasta obtener resultados
+      _camposEditables = false;
+      _mostrarOpciones2 = false;
+      _mostrarBotones = false;
+      _mostrarCampos = true;
     });
 
     if (dniController.text.trim().isNotEmpty) {
-      print('USANDO DATOS DEL CONTROLADOR');
       try {
         final dynamic resultado = await traerDni(dniController.text.trim());
         if (kDebugMode) {
@@ -59,41 +87,78 @@ class _DniScreenState extends State<DniScreen> {
         }
 
         if (resultado.isNotEmpty) {
+          final datos = resultado.first as Map<String, dynamic>;
+
+          // 1. Cargar las calles antes de cualquier `setState`
+          if (datos['fklocalidad'] != null) {
+            await _cargarCalles(datos['fklocalidad'].toString());
+          }
+
+          // 2. Ahora sí, actualizar todo el estado de la UI en un solo `setState`
           setState(() {
-            final datos = resultado.first as Map<String, dynamic>;
-            if (kDebugMode) {}
             if (datos.isNotEmpty) {
               dniDatos = [DniDatos.fromJson(datos)];
             }
 
-            // Actualizar los campos de texto con los datos del JSON
-            nombreController.text = datos['nombre'] ?? '';
-            apellidoController.text = datos['apellido'] ?? '';
-            telefonoController.text = datos['telefono'] ?? '';
+            nombreController.text = datos['nombre']?.toString() ?? '';
+            apellidoController.text = datos['apellido']?.toString() ?? '';
+            telefonoController.text = datos['telefono']?.toString() ?? '';
+            numeroController.text = datos['numero']?.toString() ?? '';
+            pisoController.text = datos['piso']?.toString() ?? '';
+            dptoController.text = datos['dpto']?.toString() ?? '';
 
-            // dniController.text = datos['dni'] ?? '';
+            selectedLocalidadId = datos['fklocalidad']?.toString();
+            selectedCalleId = datos['fkcalle']?.toString();
+
+            // Lógica para manejar 'SIN DATO'
+            final isCalleValid = calles
+                .any((calle) => calle['pkcalle'].toString() == selectedCalleId);
+
+            if (!isCalleValid &&
+                (selectedCalleId == '0' || selectedCalleId == 'SIN DATO')) {
+              final calleSinDato = {
+                'pkcalle': selectedCalleId,
+                'calle': 'SIN DATO',
+              };
+              calles.insert(0, calleSinDato);
+            }
 
             _camposEditables = false;
             _mostrarBotones = true;
             _mostrarOpciones2 = true;
-            _camposRequeridos =
-                false; // No son requeridos si se encontró información
+            _camposRequeridos = false;
           });
         } else {
           setState(() {
             DniDatos nuevoDniDatos = DniDatos(
               infracciones: [],
-              pkpersonaApp: '',
+              pktipo_control: '',
               dni: dniController.text,
               apellido: '',
               nombre: '',
+              fklocalidad: '',
+              fkcalle: '',
+              numero: 0,
+              piso: '',
+              dpto: '',
               telefono: '',
               eliminado: false,
             );
             dniDatos = [nuevoDniDatos];
+            nombreController.text = '';
+            apellidoController.text = '';
+            telefonoController.text = '';
+            numeroController.text = '';
+            pisoController.text = '';
+            dptoController.text = '';
+
+            // Limpia los valores seleccionados
+            selectedLocalidadId = null;
+            selectedCalleId = null;
+
             _camposEditables = true;
-            _mostrarBotones = false;
-            _camposRequeridos = true; // Marcar campos como requeridos
+            _mostrarBotones = true;
+            _camposRequeridos = true;
             _mostrarMensajeGuardado(
                 'No se encontró información, por favor ingrese los datos para continuar');
           });
@@ -102,15 +167,9 @@ class _DniScreenState extends State<DniScreen> {
         if (kDebugMode) {
           print('Error en la solicitud : $e');
         }
+        _mostrarMensajeGuardado('Ocurrió un error al consultar el DNI.');
       }
     }
-  }
-
-  void initState() {
-    super.initState();
-    apellidoController.addListener(() => _validarCampos());
-    nombreController.addListener(() => _validarCampos());
-    telefonoController.addListener(() => _validarCampos());
   }
 
   void _validarCampos() {
@@ -118,8 +177,36 @@ class _DniScreenState extends State<DniScreen> {
       _camposRequeridos = dniController.text.trim().isEmpty ||
           apellidoController.text.trim().isEmpty ||
           nombreController.text.trim().isEmpty ||
-          telefonoController.text.trim().isEmpty;
+          telefonoController.text.trim().isEmpty ||
+          numeroController.text.trim().isEmpty ||
+          pisoController.text.trim().isEmpty ||
+          dptoController.text.trim().isEmpty;
     });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _cargarLocalidades(); // Agrega esta línea
+    apellidoController.addListener(_validarCampos);
+    nombreController.addListener(_validarCampos);
+    telefonoController.addListener(_validarCampos);
+    numeroController.addListener(_validarCampos);
+    pisoController.addListener(_validarCampos);
+    dptoController.addListener(_validarCampos);
+  }
+
+  @override
+  void dispose() {
+    // Asegúrate de desechar los controladores
+    dniController.dispose();
+    nombreController.dispose();
+    apellidoController.dispose();
+    numeroController.dispose();
+    pisoController.dispose();
+    dptoController.dispose();
+    telefonoController.dispose();
+    super.dispose();
   }
 
   Future<void> _mostrarMensajeGuardado(String mensaje) async {
@@ -137,7 +224,7 @@ class _DniScreenState extends State<DniScreen> {
     final size = MediaQuery.of(context).size;
     // Actualizar la validez del DNI al construir el widget
     _dniValido = dniController.text.trim().isNotEmpty;
-    _camposRequeridos = dniController.text.trim().isNotEmpty;
+    _validarCampos();
 
     return Scaffold(
       appBar: AppBar(
@@ -155,9 +242,7 @@ class _DniScreenState extends State<DniScreen> {
         ),
         actions: [
           IconButton(
-            onPressed: () {
-              _confirmarSalida();
-            },
+            onPressed: _confirmarSalida,
             icon: Icon(Icons.logout),
             color: Colors.blue,
           ),
@@ -165,13 +250,15 @@ class _DniScreenState extends State<DniScreen> {
       ),
       body: _buildBody(),
       floatingActionButton: FloatingActionButton(
-        onPressed: _dniValido &&
-                _camposRequeridos // Habilitar solo si el DNI y campos requeries válido
+        onPressed: _dniValido && !_camposRequeridos
             ? () {
-                int? telefonoFinalito = int.tryParse(telefonoController
-                    .text); // Asegúrate de que el teléfono sea numérico
+                int? telefonoFinalito = int.tryParse(telefonoController.text);
                 if (telefonoFinalito == null) {
-                  return; // Salir si el teléfono no es válido
+                  return;
+                }
+                int? numeroFinalito = int.tryParse(numeroController.text);
+                if (numeroFinalito == null) {
+                  return;
                 }
                 Navigator.push(
                   context,
@@ -182,19 +269,21 @@ class _DniScreenState extends State<DniScreen> {
                       nombre: nombreController.text,
                       apellido: apellidoController.text,
                       telefono: telefonoFinalito,
+                      fklocalidad: selectedLocalidadId!,
+                      fkcalle: selectedCalleId ?? '',
+                      numero: numeroFinalito,
+                      piso: pisoController.text,
+                      dpto: dptoController.text,
                       cantidad: '',
                       fktipoControl: '',
-                      pkpersonaApp: '',
+                      pktipo_control: '',
                     ),
                   ),
                 );
               }
-            : null, // Deshabilitar si el DNI no es válido
+            : null,
         backgroundColor: Color(0xFF40A5DD),
-        child: Icon(
-          Icons.add,
-          color: Colors.white,
-        ),
+        child: Icon(Icons.arrow_forward, color: Colors.white),
       ),
     );
   }
@@ -229,6 +318,46 @@ class _DniScreenState extends State<DniScreen> {
     }
   }
 
+  Widget _buildDropdown(
+      String label,
+      List<Map<String, dynamic>> items,
+      String? selectedValue,
+      Function(String?) onChanged,
+      String Function(Map<String, dynamic>) displayName,
+      String Function(Map<String, dynamic>) valueName) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: TextStyle(color: Colors.black)),
+        DropdownButtonFormField<String>(
+          value: selectedValue,
+          items: items.map((item) {
+            return DropdownMenuItem<String>(
+              value: valueName(item),
+              child: Text(displayName(item)),
+            );
+          }).toList(),
+          onChanged: _camposEditables ? onChanged : null,
+          decoration: InputDecoration(
+            border: UnderlineInputBorder(
+                borderSide: BorderSide(color: Colors.lightBlue)),
+          ),
+          validator: (value) {
+            if (_camposRequeridos && value == null) {
+              return 'Este campo es requerido';
+            }
+            return null;
+          },
+        ),
+        if (_camposRequeridos && selectedValue == null)
+          Text(
+            '(*requerido)',
+            style: TextStyle(color: Colors.red, fontSize: 12),
+          ),
+      ],
+    );
+  }
+
   Widget _buildBody() {
     return Container(
       color: Colors.white,
@@ -241,38 +370,66 @@ class _DniScreenState extends State<DniScreen> {
           children: <Widget>[
             SizedBox(height: 20),
             _buildDniField(),
-            if (!_dniValido) // Mostrar mensaje si el DNI no es válido
+            if (!_dniValido)
               Text(
                 '(*requerido)',
                 style: TextStyle(color: Colors.red),
               ),
             SizedBox(height: 20),
             ElevatedButton(
-              onPressed: () {
-                _consultarDni();
-                print('Botón CONSULTAR presionado');
-              },
-              child: Text(
-                'CONSULTAR',
-                style: TextStyle(color: Colors.white),
-              ),
+              onPressed: _consultarDni,
+              child: Text('CONSULTAR', style: TextStyle(color: Colors.white)),
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.lightBlue,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20),
-                ),
+                    borderRadius: BorderRadius.circular(20)),
               ),
             ),
             SizedBox(height: 20),
             if (_mostrarCampos) ...[
-              _buildTextFieldWithRequired('APELLIDO', apellidoController),
+              _buildTextFieldWithRequired('APELLIDO:', apellidoController),
               SizedBox(height: 20),
-              _buildTextFieldWithRequired('NOMBRE', nombreController),
+              _buildTextFieldWithRequired('NOMBRE:', nombreController),
               SizedBox(height: 20),
-              _buildTextFieldWithRequired('TELEFONO', telefonoController,
+              // --- Dropdown de Localidades ---
+              _buildDropdown('LOCALIDAD:', localidades, selectedLocalidadId,
+                  (String? newValue) {
+                if (newValue != null) {
+                  setState(() {
+                    selectedLocalidadId = newValue;
+                    _cargarCalles(
+                        newValue); // Carga las calles de la nueva localidad
+                    fklocalidad =
+                        newValue; // Actualiza la variable para la navegación
+                  });
+                }
+              }, (item) => item['localidad'] as String,
+                  (item) => item['pklocalidad'].toString()),
+              SizedBox(height: 20),
+              // --- Dropdown de Calles ---
+              if (selectedLocalidadId != null)
+                _buildDropdown('CALLE:', calles, selectedCalleId,
+                    (String? newValue) {
+                  if (newValue != null) {
+                    setState(() {
+                      selectedCalleId = newValue;
+                      fkcalle =
+                          newValue; // Actualiza la variable para la navegación
+                    });
+                  }
+                }, (item) => item['calle'] as String,
+                    (item) => item['pkcalle'].toString()),
+              SizedBox(height: 20),
+              _buildTextFieldWithRequired('NÚMERO:', numeroController),
+              SizedBox(height: 20),
+              _buildTextFieldWithRequired('PISO:', pisoController),
+              SizedBox(height: 20),
+              _buildTextFieldWithRequired('DEPARTAMENTO:', dptoController),
+              SizedBox(height: 20),
+              _buildTextFieldWithRequired('TELEFONO:', telefonoController,
                   isTelefono: true),
             ],
-            SizedBox(height: 20), // Agregamos un espacio para el botón flotante
+            SizedBox(height: 20),
           ],
         ),
       ),
@@ -356,19 +513,30 @@ class Infraccion {
 
 class DniDatos {
   final List<Infraccion> infracciones;
-  String pkpersonaApp;
+  String pktipo_control;
   String dni;
   final String apellido;
   final String nombre;
+  final String fklocalidad;
+  final String fkcalle;
+  int numero;
+  final String piso;
+  final String dpto;
   String telefono;
+
   final bool eliminado;
 
   DniDatos({
     required this.infracciones,
-    required this.pkpersonaApp,
+    required this.pktipo_control,
     required this.dni,
     required this.apellido,
     required this.nombre,
+    required this.fklocalidad,
+    required this.fkcalle,
+    required this.numero,
+    required this.piso,
+    required this.dpto,
     required this.telefono,
     required this.eliminado,
   });
@@ -381,10 +549,15 @@ class DniDatos {
 
     return DniDatos(
       infracciones: infraccionesList,
-      pkpersonaApp: json['pkpersona_app'].toString(),
+      pktipo_control: json['pktipo_control'].toString(),
       dni: json['dni'].toString(),
       apellido: json['apellido'].toString(),
       nombre: json['nombre'].toString(),
+      fklocalidad: json['fklocalidad'].toString(),
+      fkcalle: json['fkcalle'].toString(),
+      numero: json['numero']?.toInt() ?? 0,
+      piso: json['piso'].toString(),
+      dpto: json['dpto'].toString(),
       telefono: json['telefono'].toString(),
       eliminado: json['eliminado'] == 1,
     );
@@ -393,10 +566,15 @@ class DniDatos {
   Map<String, dynamic> toJson() {
     return {
       'infracciones': infracciones,
-      'pkpersona_app': pkpersonaApp,
+      'pktipo_control': pktipo_control,
       'dni': dni,
       'apellido': apellido,
       'nombre': nombre,
+      'fklocalidad': fklocalidad,
+      'fkcalle': fkcalle,
+      'numero': numero,
+      'piso': piso,
+      'dpto': dpto,
       'telefono': telefono,
       'eliminado': eliminado,
     };

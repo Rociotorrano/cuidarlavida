@@ -138,7 +138,7 @@ Future<List<Login>?> login(
 //?TRAER DNI
 
 Future<List<dynamic>> traerDni(String dni) async {
-  var url = Uri.parse('https://backend.sim.lacosta.gob.ar/transporte/traerDni');
+  var url = Uri.parse('http://11.11.15.20:5011/transporte/traerDni');
   //https://backend.sim.lacosta.gob.ar/transporte/traerDni
   //http://11.11.15.20:5011/
 
@@ -176,38 +176,31 @@ Future<List<dynamic>> traerDni(String dni) async {
   }
 }
 
-//?FUNCION PARA TRAER CONTROLES QUE LE HICIERON A LA MOTO (MENU)
-
-Future<List<Map<String, dynamic>>> traerControles(String pkpersona_app) async {
-  var url =
-      Uri.parse('https://backend.sim.lacosta.gob.ar/transporte/traerControles');
+Future<List<dynamic>> traerTipoControles() async {
+  var url = Uri.parse('http://11.11.15.20:5011/transporte/traerTipoControles');
 
   try {
-    if (pkpersona_app.isNotEmpty) {
-      final response = await http.post(
-        url,
-        headers: <String, String>{
-          'Content-Type': 'application/json; charset=UTF-8',
-          'Authorization': 'Bearer ${globals.miTokenGlobal}',
-        },
-        body: jsonEncode({"pkpersona_app": pkpersona_app}),
-      );
+    final response = await http.post(
+      url,
+      headers: <String, String>{
+        'Content-Type': 'application/json; charset=UTF-8',
+        'Authorization': 'Bearer ${globals.miTokenGlobal}',
+      },
+    );
 
-      if (response.statusCode == 200) {
-        final result = jsonDecode(response.body);
+    print('tipocontoles: ${response.body}');
 
-        if (result is List && result.isNotEmpty) {
-          return List<Map<String, dynamic>>.from(result);
-        } else {
-          print('No se encontró un control valido');
-          return [];
-        }
+    if (response.statusCode == 200) {
+      final dynamic result = jsonDecode(response.body);
+
+      if (result is List && result.isNotEmpty) {
+        return result;
       } else {
-        print('Error en la respuesta del servidor: ${response.statusCode}');
+        print('No se encontró un tipocontoles valido');
         return [];
       }
     } else {
-      print('El control MENU está vacío');
+      print('Error en la respuesta del servidor: ${response.statusCode}');
       return [];
     }
   } catch (e) {
@@ -216,11 +209,8 @@ Future<List<Map<String, dynamic>>> traerControles(String pkpersona_app) async {
   }
 }
 
-//?TRAER LOS LOS DOMINIOS DE LAS MOTOS
-
 Future<List<dynamic>> traerDominioMoto(String dominio) async {
-  var url = Uri.parse(
-      'https://backend.sim.lacosta.gob.ar/transporte/traerDominioMoto');
+  var url = Uri.parse('http://11.11.15.20:5011/transporte/traerDominioMoto');
 
   try {
     if (dominio.isNotEmpty) {
@@ -258,45 +248,8 @@ Future<List<dynamic>> traerDominioMoto(String dominio) async {
   }
 }
 
-//?TRAER LOS CONTROLES PARA MARCAR AL LADO DE LOS SI Y NO
-
-Future<List<dynamic>> traerTipoControles() async {
-  var url = Uri.parse(
-      'https://backend.sim.lacosta.gob.ar/transporte/traerTipoControles');
-
-  try {
-    final response = await http.post(
-      url,
-      headers: <String, String>{
-        'Content-Type': 'application/json; charset=UTF-8',
-        'Authorization': 'Bearer ${globals.miTokenGlobal}',
-      },
-    );
-
-    print('tipocontoles: ${response.body}');
-
-    if (response.statusCode == 200) {
-      final dynamic result = jsonDecode(response.body);
-
-      if (result is List && result.isNotEmpty) {
-        return result;
-      } else {
-        print('No se encontró un tipocontoles valido');
-        return [];
-      }
-    } else {
-      print('Error en la respuesta del servidor: ${response.statusCode}');
-      return [];
-    }
-  } catch (e) {
-    print('Ocurrió un error: $e');
-    return [];
-  }
-}
-
 Future<List<dynamic>> traerTiposVehiculos() async {
-  var url = Uri.parse(
-      'https://backend.sim.lacosta.gob.ar/transporte/traerTiposVehiculos');
+  var url = Uri.parse('http://11.11.15.20:5011/transporte/traerTiposVehiculos');
 
   try {
     final response = await http.post(
@@ -331,13 +284,11 @@ Future<List<dynamic>> traerTiposVehiculos() async {
   }
 }
 
-//?GUARDAR LAS FOTOS NO ES NECESARIO PORQUE GUARDA TODO EN 1 SOLO pero lo necesito para la pantalla de verfotolistado
-
 Future<void> cargarFotoControlMoto(
     String pkcontrol_moto, File imagePath) async {
   print('CARGANDO FOTOS');
-  var url = Uri.parse(
-      'https://backend.sim.lacosta.gob.ar/transporte/cargarFotoControlMoto');
+  var url =
+      Uri.parse('http://11.11.15.20:5011/transporte/cargarFotoControlMoto');
 
   try {
     var request = http.MultipartRequest('POST', url)
@@ -371,6 +322,11 @@ Future<void> cargarControlMoto(
     String pkpersona_app,
     String apellido,
     String nombre,
+    String fklocalidad,
+    String fkcalle,
+    int? numero,
+    String piso,
+    String dpto,
     int? telefono,
     String pkmoto_app,
     int pktipo_vehiculo,
@@ -384,8 +340,7 @@ Future<void> cargarControlMoto(
     List<Item> tipoControles,
     String pkcontrol_moto,
     List<File> imagePath) async {
-  var url = Uri.parse(
-      'https://backend.sim.lacosta.gob.ar/transporte/cargarControlMoto');
+  var url = Uri.parse('http://11.11.15.20:5011/transporte/cargarControlMoto');
 
   try {
     final tipoControlesJson =
@@ -395,11 +350,15 @@ Future<void> cargarControlMoto(
         'Content-Type': 'multipart/form-data',
         'Authorization': 'Bearer ${globals.miTokenGlobal}',
       })
-      ..fields['pkcontrol_moto'] = pkcontrol_moto
-      ..fields["pkpersona_app"] = pkpersona_app
       ..fields["dni"] = dni
+      ..fields["pkpersona_app"] = pkpersona_app
       ..fields["apellido"] = apellido
       ..fields["nombre"] = nombre
+      ..fields["fklocalidad"] = fklocalidad
+      ..fields["fkcalle"] = fkcalle
+      ..fields["numero"] = numero.toString()
+      ..fields["piso"] = piso
+      ..fields["dpto"] = dpto
       ..fields["telefono"] = telefono.toString()
       ..fields["pkmoto_app"] = pkmoto_app
       ..fields["pktipo_vehiculo"] = pktipo_vehiculo.toString()
@@ -410,6 +369,7 @@ Future<void> cargarControlMoto(
       ..fields["latitud"] = latitud
       ..fields["longitud"] = longitud
       ..fields["tipoControles"] = jsonEncode(tipoControlesJson)
+      ..fields['pkcontrol_moto'] = pkcontrol_moto
       ..files;
 
     for (var image in imagePath) {
@@ -432,43 +392,106 @@ Future<void> cargarControlMoto(
   }
 }
 
-//?GUARDA EL TIPO DE CONTROL QUE LE HICIERON A LA MOTO
-
-Future<List<dynamic>> tipoControles(String fktipo_control) async {
+//? TRAER LOCALIDADES
+Future<List<Map<String, dynamic>>> traerLocalidad(localidades) async {
   var url =
-      Uri.parse('https://backend.sim.lacosta.gob.ar/transporte/tipoControles');
+      Uri.parse('https://backend.sim.lacosta.gob.ar/generales/localidades');
 
   try {
-    if (fktipo_control.isNotEmpty) {
-      // Add query parameter to the URL if needed
-      var uri = Uri.parse('$url?fktipo_control=$fktipo_control');
+    final response = await http.post(
+      url,
+      headers: {
+        'Content-Type': 'application/json; charset=UTF-8',
+        'Authorization': 'Bearer ${globals.miTokenGlobal}',
+      },
+      body: jsonEncode({"localidades": localidades}),
+    );
 
-      final response = await http.get(
-        uri,
+    if (response.statusCode == 200) {
+      final dynamic jsonBody = json.decode(response.body);
+
+      if (jsonBody is Map &&
+          jsonBody.containsKey('data') &&
+          jsonBody['data'] is List) {
+        return List<Map<String, dynamic>>.from(jsonBody['data']);
+      } else if (jsonBody is List) {
+        return List<Map<String, dynamic>>.from(jsonBody);
+      } else {
+        throw Exception('Formato de respuesta inesperado.');
+      }
+    } else {
+      throw Exception('Error en la solicitud: ${response.statusCode}');
+    }
+  } catch (e) {
+    throw Exception('Error al obtener localidades: $e');
+  }
+}
+
+//? TRAER CALLES
+Future<List<Map<String, dynamic>>> traerCalle(fklocalidad) async {
+  var url = Uri.parse('https://backend.sim.lacosta.gob.ar/generales/calles');
+
+  try {
+    final response = await http.post(
+      url,
+      headers: {
+        'Content-Type': 'application/json; charset=UTF-8',
+        'Authorization': 'Bearer ${globals.miTokenGlobal}',
+      },
+      body: jsonEncode({"fklocalidad": fklocalidad}),
+    );
+
+    if (response.statusCode == 200) {
+      final dynamic jsonBody = json.decode(response.body);
+
+      if (jsonBody is Map &&
+          jsonBody.containsKey('data') &&
+          jsonBody['data'] is List) {
+        return List<Map<String, dynamic>>.from(jsonBody['data']);
+      } else if (jsonBody is List) {
+        return List<Map<String, dynamic>>.from(jsonBody);
+      } else {
+        throw Exception('Formato de respuesta inesperado.');
+      }
+    } else {
+      throw Exception('Error en la solicitud: ${response.statusCode}');
+    }
+  } catch (e) {
+    throw Exception('Error al obtener calles: $e');
+  }
+}
+
+//?PARA LA PESTAÑA DE OJO NADA MAS
+Future<List<Map<String, dynamic>>> traerControles(String pkpersona_app) async {
+  var url =
+      Uri.parse('https://backend.sim.lacosta.gob.ar/transporte/traerControles');
+
+  try {
+    if (pkpersona_app.isNotEmpty) {
+      final response = await http.post(
+        url,
         headers: <String, String>{
-          'Authorization':
-              'Bearer ${globals.miTokenGlobal}', // Ensure this token is valid
+          'Content-Type': 'application/json; charset=UTF-8',
+          'Authorization': 'Bearer ${globals.miTokenGlobal}',
         },
+        body: jsonEncode({"pkpersona_app": pkpersona_app}),
       );
 
-      print('Response status code: ${response.statusCode}');
-      print('Response body: ${response.body}');
-
       if (response.statusCode == 200) {
-        final dynamic result = jsonDecode(response.body);
+        final result = jsonDecode(response.body);
+
         if (result is List && result.isNotEmpty) {
-          return result;
+          return List<Map<String, dynamic>>.from(result);
         } else {
-          print('No se encontró un control válido');
+          print('No se encontró un control valido');
           return [];
         }
       } else {
         print('Error en la respuesta del servidor: ${response.statusCode}');
-        print('Respuesta del servidor: ${response.body}');
         return [];
       }
     } else {
-      print('El tipo de control está vacío');
+      print('El control MENU está vacío');
       return [];
     }
   } catch (e) {
