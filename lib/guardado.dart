@@ -138,7 +138,7 @@ Future<List<Login>?> login(
 //?TRAER DNI
 
 Future<List<dynamic>> traerDni(String dni) async {
-  var url = Uri.parse('http://11.11.15.20:5011/transporte/traerDni');
+  var url = Uri.parse('https://backend.sim.lacosta.gob.ar/transporte/traerDni');
   //https://backend.sim.lacosta.gob.ar/transporte/traerDni
   //http://11.11.15.20:5011/
 
@@ -177,7 +177,8 @@ Future<List<dynamic>> traerDni(String dni) async {
 }
 
 Future<List<dynamic>> traerTipoControles() async {
-  var url = Uri.parse('http://11.11.15.20:5011/transporte/traerTipoControles');
+  var url = Uri.parse(
+      'https://backend.sim.lacosta.gob.ar/transporte/traerTipoControles');
 
   try {
     final response = await http.post(
@@ -210,7 +211,8 @@ Future<List<dynamic>> traerTipoControles() async {
 }
 
 Future<List<dynamic>> traerDominioMoto(String dominio) async {
-  var url = Uri.parse('http://11.11.15.20:5011/transporte/traerDominioMoto');
+  var url = Uri.parse(
+      'https://backend.sim.lacosta.gob.ar/transporte/traerDominioMoto');
 
   try {
     if (dominio.isNotEmpty) {
@@ -249,7 +251,8 @@ Future<List<dynamic>> traerDominioMoto(String dominio) async {
 }
 
 Future<List<dynamic>> traerTiposVehiculos() async {
-  var url = Uri.parse('http://11.11.15.20:5011/transporte/traerTiposVehiculos');
+  var url = Uri.parse(
+      'https://backend.sim.lacosta.gob.ar/transporte/traerTiposVehiculos');
 
   try {
     final response = await http.post(
@@ -287,8 +290,8 @@ Future<List<dynamic>> traerTiposVehiculos() async {
 Future<void> cargarFotoControlMoto(
     String pkcontrol_moto, File imagePath) async {
   print('CARGANDO FOTOS');
-  var url =
-      Uri.parse('http://11.11.15.20:5011/transporte/cargarFotoControlMoto');
+  var url = Uri.parse(
+      'https://backend.sim.lacosta.gob.ar/transporte/cargarFotoControlMoto');
 
   try {
     var request = http.MultipartRequest('POST', url)
@@ -340,7 +343,8 @@ Future<void> cargarControlMoto(
     List<Item> tipoControles,
     String pkcontrol_moto,
     List<File> imagePath) async {
-  var url = Uri.parse('http://11.11.15.20:5011/transporte/cargarControlMoto');
+  var url = Uri.parse(
+      'https://backend.sim.lacosta.gob.ar/transporte/cargarControlMoto');
 
   try {
     final tipoControlesJson =
