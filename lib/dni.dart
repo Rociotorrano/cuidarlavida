@@ -355,8 +355,9 @@ class _DniScreenState extends State<DniScreen> {
     String? selectedValue,
     Function(String?) onChanged,
     String Function(Map<String, dynamic>) displayName,
-    String Function(Map<String, dynamic>) valueName,
-  ) {
+    String Function(Map<String, dynamic>) valueName, {
+    bool? enabled,
+  }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -369,7 +370,7 @@ class _DniScreenState extends State<DniScreen> {
               child: Text(displayName(item)),
             );
           }).toList(),
-          onChanged: _camposEditables ? onChanged : null,
+          onChanged: (enabled ?? _camposEditables) ? onChanged : null,
           decoration: InputDecoration(
             border: UnderlineInputBorder(
               borderSide: BorderSide(color: Colors.lightBlue),
@@ -436,6 +437,7 @@ class _DniScreenState extends State<DniScreen> {
                 },
                 (item) => item['grupo_etareo']?.toString() ?? '',
                 (item) => item['pkgrupo_etareo']?.toString() ?? '',
+                enabled: true,
               ),
               SizedBox(height: 20),
               // --- Dropdown de Localidades ---
