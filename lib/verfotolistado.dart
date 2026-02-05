@@ -1,0 +1,73 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+
+void main() => runApp(VerFotoListado(
+      pkcontrol_moto: '',
+      foto: [],
+    ));
+
+class VerFotoListado extends StatefulWidget {
+  final String pkcontrol_moto;
+  final List<File> foto;
+
+  VerFotoListado({
+    required this.pkcontrol_moto,
+    required this.foto,
+  });
+
+  @override
+  _VerFotoListadoState createState() => _VerFotoListadoState();
+}
+
+class _VerFotoListadoState extends State<VerFotoListado> {
+  bool _isCargando = false;
+  @override
+  Widget build(BuildContext context) {
+    print('_verFotosPage pkcontrol_moto: ${widget.pkcontrol_moto}');
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Fotos'),
+        backgroundColor: Colors.white,
+      ),
+      body: Container(
+        color: Colors.white,
+        child: ListView.builder(
+          itemCount: widget.foto.length,
+          itemBuilder: (context, index) {
+            return ListTile(
+              leading: GestureDetector(
+                onTap: () {
+                  showDialog(
+                    context: context,
+                    builder: (context) {
+                      return Dialog(
+                        backgroundColor: Colors.transparent,
+                        insetPadding: EdgeInsets.all(10),
+                        child: GestureDetector(
+                          onTap: () {
+                            Navigator.of(context).pop();
+                          },
+                          child: Image.file(widget.foto[index]),
+                        ),
+                      );
+                    },
+                  );
+                },
+                child: Image.file(widget.foto[index]),
+              ),
+              trailing: IconButton(
+                icon: Icon(Icons.delete, color: Colors.red),
+                onPressed: () {
+                  setState(() {
+                    widget.foto.removeAt(index);
+                  });
+                },
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
